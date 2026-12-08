@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Terminal puzzles{% endblock %}
+{% block content %}
+<h1>Terminal puzzles</h1>
+<p class="muted">Use what you've learned in a safe, simulated terminal. Every puzzle has three difficulties. Each puzzle unlocks after a lesson, and solving one counts towards your course progress and your Streak sharing.</p>
+<div class="puzzle_grid">
+  {% for row in rows %}{% include "_puzzle_card.html" %}{% endfor %}
+</div>
+{% endblock %}

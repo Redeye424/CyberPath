@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Streak sharing{% endblock %}
+{% block content %}
+<h1>Share progress with Streak</h1>
+<p>Connect a Streak todo so finishing lessons here moves its progress bar there.</p>
+<ol class="howto">
+  <li>In Streak, make a <strong>non-repeating</strong> todo (for example “Finish the passwords course”) and set it to <em>A site or course</em>.</li>
+  <li>Open that todo's <strong>Connect</strong> button and copy the private link.</li>
+  <li>Paste it below and pick which course (or all of them) it should track.</li>
+</ol>
+{% if allow_private %}<p class="callout warn"><strong>Developer mode:</strong> links to http:// and local addresses are allowed. Turn this off on a real server.</p>{% endif %}
+
+<form method="post" class="card form">
+  {% csrf_token %}<input type="hidden" name="action" value="add">
+  {{ form.non_field_errors }}
+  <label>{{ form.course.label }} {{ form.course }}</label>{{ form.course.errors }}
+  <label>{{ form.webhook_url.label }} {{ form.webhook_url }}</label>{{ form.webhook_url.errors }}
+  <button class="button" type="submit">Connect and share now</button>
+</form>
+
+<h2>Your connections</h2>
+{% for row in links %}
+  <div class="card conn">
+    <div><strong>{{ row.label }}</strong><div class="muted small">{{ row.link.masked_url }}</div>
+      {% if row.link.last_status %}<div class="small">{{ row.link.last_status }}</div>{% endif %}</div>
+    <div class="conn_actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sync"><input type="hidden" name="id" value="{{ row.link.pk }}"><button class="button small" type="submit">Sync now</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ row.link.pk }}"><button class="button small ghost" type="submit">Remove</button></form>
+    </div>
+  </div>
+{% empty %}<p class="muted">Nothing connected yet.</p>{% endfor %}
+<p class="small muted">The link is a secret: anyone who has it can change that todo's progress. It is only shown partly here.</p>
+{% endblock %}

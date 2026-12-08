@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CyberPath{% endblock %} · CyberPath</title>
+<link rel="stylesheet" href="{% static 'learn/app.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'home' %}"><span class="brand_icon" aria-hidden="true">🛡️</span>CyberPath</a>
+  <nav class="nav">
+    {% if user.is_authenticated %}
+      <a href="{% url 'home' %}">Courses</a>
+      <a href="{% url 'puzzles' %}">Puzzles</a>
+      <a href="{% url 'password_tool' %}">Password check</a>
+      <a href="{% url 'connections' %}">Streak sharing</a>
+      {% if user.is_superuser %}<a href="{% url 'manage' %}">Manage</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}" class="inline_form">{% csrf_token %}<button class="link_button" type="submit">Log out ({{ user.username }})</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="button small" href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="page">
+  {% if messages %}
+    <ul class="messages" role="status">
+      {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">Learn defence, not attack: only ever test systems you own or have written permission to test.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat"><span class="stat_icon" aria-hidden="true">🔥</span><strong>{{ streak }}</strong><span>day streak{% if streak and not studied_today %} · study today to keep it{% endif %}</span></div>
+  <div class="stat"><span class="stat_icon" aria-hidden="true">⭐</span><strong>{{ xp }}</strong><span>XP · level {{ level }}</span>
+    <div class="bar"><div class="bar_fill" style="width: {{ level_percent }}%"></div></div></div>
+  <div class="stat"><span class="stat_icon" aria-hidden="true">📘</span><strong>{{ lessons_done }}/{{ lessons_total }}</strong><span>lessons completed</span></div>
+  <a class="stat stat_link" href="{% url 'puzzles' %}"><span class="stat_icon" aria-hidden="true">🧩</span><strong>{{ puzzles_solved }}/{{ puzzles_total }}</strong><span>terminal puzzles solved</span></a>
+</section>
+{% for section in sections %}
+  {% if sections|length > 1 %}
+    <h2 class="subject_title"><span aria-hidden="true">{{ section.subject.icon }}</span> {{ section.subject.title }}</h2>
+    {% if section.subject.blurb %}<p class="muted">{{ section.subject.blurb }}</p>{% endif %}
+  {% else %}
+    <h1>Your courses</h1>
+  {% endif %}
+  <section class="grid">
+    {% for row in section.courses %}
+    <a class="card course_card link_card" href="{% url 'course' row.course.slug %}">
+      <div class="course_icon" aria-hidden="true">{{ row.course.icon }}</div>
+      <h2>{{ row.course.title }}</h2>
+      <p class="muted">{{ row.course.blurb }}</p>
+      <div class="bar"><div class="bar_fill" style="width: {{ row.percent }}%"></div></div>
+      <p class="small">{{ row.done }} of {{ row.total }} lessons and puzzles{% if row.finished %} · complete 🎉{% endif %}</p>
+    </a>
+    {% endfor %}
+  </section>
+{% endfor %}
+{% endblock %}

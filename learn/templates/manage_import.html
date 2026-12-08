@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Import content{% endblock %}
+{% block content %}
+<p><a href="{% url 'manage' %}">← Manage content</a></p>
+<h1>Import content</h1>
+<p class="muted">Upload a JSON bundle with new courses, lessons, quizzes and puzzles, or a whole new subject. Nothing is saved until you've seen the check results and confirmed. New to the format? See the <a href="{% url 'manage_format' %}">format guide</a> or <a href="{% url 'manage_example' %}">download the example</a>.</p>
+
+{% if packs %}
+<section class="card">
+  <h2>Starter packs</h2>
+  {% for pack in packs %}
+    <div class="pack_row">
+      <div><strong>{{ pack.title }}</strong><p class="muted">{{ pack.blurb }}</p></div>
+      <form method="post" action="{% url 'manage_install_pack' %}">
+        {% csrf_token %}<input type="hidden" name="pack" value="{{ pack.key }}">
+        <button class="button" type="submit">Install</button>
+        <button class="button ghost" type="submit" name="update" value="1">Update</button>
+      </form>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card form">
+  {% csrf_token %}<input type="hidden" name="action" value="check">
+  <label>Bundle file (.json, up to 1 MB) <input type="file" name="bundle" accept=".json,application/json" required></label>
+  <label class="check_row"><input type="checkbox" name="overwrite"{% if report.overwrite %} checked{% endif %}> Update courses and puzzles that already exist (otherwise they're skipped)</label>
+  <button class="button" type="submit">Check file</button>
+</form>
+
+{% if report %}
+  {% if report.fatal %}
+    <div class="card report bad"><strong>Can't read the file</strong><p>{{ report.fatal }}</p></div>
+  {% else %}
+    {% if report.errors %}
+      <div class="card report bad">
+        <strong>{{ report.errors|length }} problem{{ report.errors|length|pluralize }} to fix. Nothing was imported.</strong>
+        <ul>{% for e in report.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% else %}
+      <div class="card report good">
+        <strong>Looks good: {{ report.filename }}</strong>
+        <p>{{ report.counts.subjects }} new subject{{ report.counts.subjects|pluralize }}, {{ report.counts.courses }} course{{ report.counts.courses|pluralize }},
+          {{ report.counts.lessons }} lesson{{ report.counts.lessons|pluralize }}, {{ report.counts.questions }} question{{ report.counts.questions|pluralize }},
+          {{ report.counts.puzzles }} puzzle{{ report.counts.puzzles|pluralize }}.</p>
+        <ul class="plan">
+          {% for entry in report.plan %}
+            <li><strong>{{ entry.subject.icon }} {% if entry.subject.attach_builtin %}Cyber Security{% else %}{{ entry.subject.title }}{% endif %}</strong> <span class="muted small">({{ entry.status }})</span>
+              <ul>{% for item in entry.courses %}
+                <li>{{ item.course.icon }} {{ item.course.title }}: {{ item.course.lessons|length }} lesson{{ item.course.lessons|length|pluralize }}, {{ item.course.puzzles|length }} puzzle{{ item.course.puzzles|length|pluralize }} <span class="muted small">({{ item.status }})</span></li>
+              {% endfor %}</ul></li>
+          {% endfor %}
+        </ul>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="import"><button class="button" type="submit">Import now</button></form>
+      </div>
+    {% endif %}
+    {% if report.warnings %}
+      <div class="card report warn"><strong>Worth a look (not blocking)</strong>
+        <ul>{% for w in report.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

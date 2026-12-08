@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ puzzle.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'puzzles' %}">← All puzzles</a> · <a href="{% url 'course' course.slug %}">{{ course.title }}</a></p>
+<h1><span aria-hidden="true">{{ puzzle.icon }}</span> {{ puzzle.title }}</h1>
+<div class="mode_tabs" role="tablist">
+  {% for t in tabs %}<a class="mode_tab{% if t.current %} active{% endif %}" href="{{ t.url }}" aria-current="{% if t.current %}page{% else %}false{% endif %}">{{ t.label }}{% if t.solved %} ✓{% endif %} <span class="small">{{ t.xp }} XP</span></a>{% endfor %}
+</div>
+
+<section class="card mission">
+  <p>{{ variant.story }}</p>
+  <p class="goal"><strong>Goal:</strong> {{ variant.goal }}</p>
+  <p class="small muted">Simulation only. Nothing you type here touches a real system. Type <code>help</code> to see your tools. Worth <strong id="xpNow">{{ data.xpNow }}</strong> XP{% if solved %} (already solved){% endif %}.</p>
+</section>
+
+<section class="terminal" id="terminal" aria-label="Simulated terminal">
+  <div id="termOut" class="term_out" role="log" aria-live="polite"></div>
+  <form id="termForm" class="term_line" autocomplete="off">
+    <label for="termIn" id="termPrompt" class="term_prompt">agent@lab:~$</label>
+    <input id="termIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" aria-label="Terminal command">
+  </form>
+</section>
+
+<section class="puzzle_tools">
+  <form id="answerForm" class="card answer_form">
+    <label for="answerIn"><strong>Your answer</strong></label>
+    <div class="answer_row">
+      <input id="answerIn" type="text" autocomplete="off" maxlength="200" placeholder="Type what you found…">
+      <button class="button" type="submit">Submit</button>
+    </div>
+    <div id="answerResult" class="answer_result" role="status" hidden></div>
+  </form>
+  <div class="card hint_box">
+    <div class="hint_head"><strong>Hints</strong>
+      <button id="hintBtn" class="button small ghost" type="button">Reveal a hint</button></div>
+    <ol id="hintList" class="hint_list"></ol>
+    <p id="hintNote" class="small muted"></p>
+  </div>
+</section>
+
+{% csrf_token %}
+{{ data|json_script:"puzzle-data" }}
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/terminal.js' %}"></script>{% endblock %}

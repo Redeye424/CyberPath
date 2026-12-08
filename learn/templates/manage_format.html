@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Content format{% endblock %}
+{% block content %}
+<p><a href="{% url 'manage' %}">← Manage content</a></p>
+<h1>Content bundle format</h1>
+<p>A bundle is one JSON file. The example at the bottom is a complete, valid bundle for a brand-new subject (Python), so you can copy it and change the words. You can also ask an AI assistant to write a bundle in this format for any topic, then check it here before importing.</p>
+
+<h2>Structure</h2>
+<ul class="doc">
+  <li><strong>Subject</strong> (a whole section, e.g. “Python Basics”): <code>slug</code>, <code>title</code>, optional <code>icon</code> and <code>blurb</code>, and <code>courses</code>. Use the slug <code>cyber-security</code> to add courses to the built-in section instead.</li>
+  <li><strong>Course</strong>: <code>slug</code>, <code>title</code>, <code>blurb</code>, optional <code>icon</code>, <code>lessons</code> and optional <code>puzzles</code>.</li>
+  <li><strong>Lesson</strong>: <code>slug</code>, <code>title</code>, <code>summary</code>, <code>blocks</code> and <code>questions</code> (1 to 20).</li>
+  <li><strong>Block</strong>: <code>{"type": "p"|"code"|"tip"|"warn", "text": "…"}</code> or <code>{"type": "ul", "items": ["…"]}</code>. Plain text only (HTML is shown as text, never run).</li>
+  <li><strong>Question</strong>: <code>type</code> “single” or “multi”, <code>prompt</code>, <code>options</code> (2 to 8, all different), <code>correct</code> (the option number starting at 0, or a list of them for “multi”), <code>explanation</code>.</li>
+  <li><strong>Puzzle</strong>: <code>slug</code>, <code>title</code>, <code>blurb</code>, optional <code>icon</code> and <code>requires</code> (a lesson slug in the same course that unlocks it), then <code>story</code>, <code>goal</code>, <code>files</code> (path → text), optional <code>hosts</code> (for <code>nmap</code>: ip → [[port, "service", "version"]]), optional <code>devices</code> (simulated serial devices for <code>send</code> and <code>probe</code>: name → {label, link "uart", baud, header, checksum xor|sum|neg, commands, risky}; see <code>hardware_connectivity.json</code> in the samples folder), <code>answers</code> (accepted answers), <code>hints</code> (up to 5) and <code>solution</code> (commands that solve it).</li>
+</ul>
+<p><strong>Three difficulties:</strong> everything on a puzzle is the <em>base</em>. Add <code>"modes": {"easy": {…}, "normal": {…}, "hard": {…}}</code> to override just what changes in each (more files, a different story, fewer hints). <code>files</code>, <code>hosts</code> and <code>devices</code> merge key by key, and a value of <code>null</code> removes a file. Leave <code>modes</code> out and all three difficulties are the same.</p>
+<p><strong>Checks done on import:</strong> slugs are lowercase-with-hyphens; no clashes with built-in content; quiz answers exist; file paths are plain and relative; size limits; and if you give a <code>solution</code>, it is run in the real terminal simulator and must reveal an accepted answer, so unsolvable puzzles are caught before learners see them. Terminal commands available to puzzles: ls cd pwd cat head tail grep wc sort uniq cut echo base64 sha256sum md5sum sha1sum rot rot13 freq urldecode crack nmap (with pipes and wildcards).</p>
+<p><strong>Updating later:</strong> re-import with “update existing” ticked, keeping the same slugs. Learners' saved progress is kept by slug (lesson and puzzle slugs), so don't rename those.</p>
+
+<h2>Example (complete bundle)</h2>
+<pre class="format_sample"><code>{{ sample }}</code></pre>
+{% endblock %}

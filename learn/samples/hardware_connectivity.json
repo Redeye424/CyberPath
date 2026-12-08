@@ -1,0 +1,1877 @@
+{
+ "format": "cyberpath-bundle",
+ "version": 1,
+ "note": "Hardware & Connectivity: learn signals, serial, I2C, packets and laptop screens, then probe simulated devices safely.",
+ "subjects": [
+  {
+   "slug": "hardware-connectivity",
+   "title": "Hardware & Connectivity",
+   "icon": "🔌",
+   "blurb": "From voltage and bytes to building your own control packets for salvaged laptop parts.",
+   "courses": [
+    {
+     "slug": "connectivity-from-zero",
+     "title": "Connectivity from Zero",
+     "icon": "🔌",
+     "blurb": "Signals, bytes, serial, I2C, USB and packets. No experience needed.",
+     "lessons": [
+      {
+       "slug": "signals-voltage-and-ground",
+       "title": "Signals, voltage and ground",
+       "summary": "What a wire between two devices really carries, and why two devices must share a ground.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "Every connection between two chips or two machines is, underneath, a wire whose voltage changes over time. A '1' is a voltage in a high range and a '0' is a voltage in a low range. That is all 'digital' means."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "5 V logic: older boards and many Arduinos. High is close to 5 V.",
+          "3.3 V logic: most modern chips, Raspberry Pi pins, many laptop parts.",
+          "1.8 V logic: phones and very small chips."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "Voltage is always measured between two points. For two devices to agree on what a voltage means, they need a common ground: a wire that joins their 0 V reference points."
+        },
+        {
+         "type": "warn",
+         "text": "Putting 5 V on a pin built for 3.3 V can destroy it. Check the voltage first, and use a level shifter (or an adapter with a voltage switch) when the two sides differ."
+        },
+        {
+         "type": "tip",
+         "text": "A multimeter on DC volts, with the black probe on ground and the red probe on a pin, tells you what a pin is doing before you connect anything."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What does a digital '1' physically mean on a wire?",
+         "options": [
+          "A tiny packet of data travelling down the wire",
+          "Exactly 1 volt",
+          "A voltage in the high range for that system, such as close to 3.3 V on a 3.3 V device",
+          "The wire being cut"
+         ],
+         "correct": 2,
+         "explanation": "Logic levels are just voltage ranges. Which range counts as high depends on the system."
+        },
+        {
+         "type": "single",
+         "prompt": "Why do you join the grounds of two devices that talk to each other?",
+         "options": [
+          "To make the data travel faster",
+          "To give the signal wire more power",
+          "Grounds are only needed for mains electricity",
+          "So both measure voltages against the same 0 V reference"
+         ],
+         "correct": 3,
+         "explanation": "A voltage only means something relative to a reference. Without a shared ground the bits can be misread."
+        },
+        {
+         "type": "multi",
+         "prompt": "What can go wrong if you wire a 5 V output into a 3.3 V input? Select all that apply.",
+         "options": [
+          "The 3.3 V input can be damaged",
+          "Nothing, because ground protects it",
+          "It always works, just faster",
+          "A level shifter is the usual fix"
+         ],
+         "correct": [
+          0,
+          3
+         ],
+         "explanation": "Over-voltage damages pins. Level shifters translate between voltage ranges safely."
+        }
+       ]
+      },
+      {
+       "slug": "bits-bytes-and-hex",
+       "title": "Bits, bytes and hex",
+       "summary": "Read and write the numbers that every hardware protocol is built from.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A bit is a 0 or a 1. A byte is 8 bits, so it holds a number from 0 to 255. Datasheets and packet captures show bytes in hexadecimal (base 16) because two hex digits describe exactly one byte."
+        },
+        {
+         "type": "code",
+         "text": "0x41 = 0100 0001 (binary) = 65 (decimal) = 'A' (ASCII text)\n0xFF = 1111 1111 = 255"
+        },
+        {
+         "type": "p",
+         "text": "Hex digits run 0-9 then A-F (A is 10, F is 15). Each digit is 4 bits, called a nibble. The high nibble of 0x7F is 7 and the low nibble is F."
+        },
+        {
+         "type": "p",
+         "text": "Most frames end in a checksum: one extra byte calculated from the others so the receiver can spot corruption. Two common recipes are XOR (XOR every byte together) and SUM (add them, keep the low byte). A checksum catches accidents; it is not a secret."
+        },
+        {
+         "type": "tip",
+         "text": "In the puzzle terminal: unhex turns hex into text, tohex turns text into hex, calc does arithmetic, and checksum xor|sum|neg computes a checksum byte."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "How many hex digits describe one byte?",
+         "options": [
+          "1",
+          "4",
+          "2",
+          "8"
+         ],
+         "correct": 2,
+         "explanation": "Each hex digit is 4 bits, so two make 8 bits, one byte."
+        },
+        {
+         "type": "single",
+         "prompt": "What is 0xFF in decimal?",
+         "options": [
+          "16",
+          "255",
+          "256",
+          "99"
+         ],
+         "correct": 1,
+         "explanation": "0xFF is all eight bits set: 15 x 16 + 15 = 255."
+        },
+        {
+         "type": "multi",
+         "prompt": "Which of these equal the value 0x41? Select all that apply.",
+         "options": [
+          "The letter A in ASCII",
+          "41 in decimal",
+          "0b01000001",
+          "65 in decimal",
+          "The letter a in ASCII"
+         ],
+         "correct": [
+          0,
+          2,
+          3
+         ],
+         "explanation": "0x41 is 65 decimal, 01000001 binary and the ASCII code for capital A."
+        }
+       ]
+      },
+      {
+       "slug": "serial-uart",
+       "title": "Serial (UART)",
+       "summary": "The simplest two-wire link, and why the speed (baud rate) must match.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A UART link uses two data wires, TX (transmit) and RX (receive), plus ground. There is no clock wire. Both sides simply agree beforehand on a speed called the baud rate."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "The line idles high.",
+          "A start bit pulls it low.",
+          "Then 8 data bits, least significant bit first.",
+          "Then a stop bit, high again.",
+          "This common setup is called 8N1: 8 data bits, No parity, 1 stop bit. That is 10 bits on the wire per byte."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "bit time = 1 / baud\n9600 baud   -> 104 microseconds per bit -> about 960 bytes per second\n115200 baud -> 8.7 microseconds per bit -> about 11520 bytes per second"
+        },
+        {
+         "type": "warn",
+         "text": "Wire TX of one device to RX of the other, not TX to TX. And if the baud rate is wrong you do not get silence, you get garbage bytes."
+        },
+        {
+         "type": "tip",
+         "text": "To guess an unknown baud rate, measure the shortest pulse on the line with a logic analyser. Baud is about 1 / shortest pulse. Then pick the nearest standard rate: 4800, 9600, 19200, 38400, 57600, 115200."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "About how many bytes per second does a 115200 baud 8N1 link move?",
+         "options": [
+          "About 115,200",
+          "About 1,152",
+          "About 11,520",
+          "About 920,000"
+         ],
+         "correct": 2,
+         "explanation": "Each byte costs 10 bit times, so bytes per second is baud divided by 10."
+        },
+        {
+         "type": "single",
+         "prompt": "Two devices are linked by UART. Where should device A's TX wire go?",
+         "options": [
+          "To device B's RX",
+          "To device B's TX",
+          "To ground",
+          "Nowhere, UART is wireless"
+         ],
+         "correct": 0,
+         "explanation": "Each side's transmitter feeds the other side's receiver."
+        },
+        {
+         "type": "single",
+         "prompt": "You measure a shortest pulse of 104 microseconds. Which baud rate is it?",
+         "options": [
+          "115200",
+          "9600",
+          "19200",
+          "300"
+         ],
+         "correct": 1,
+         "explanation": "1 / 104 microseconds is about 9600 per second."
+        }
+       ]
+      },
+      {
+       "slug": "i2c-and-spi",
+       "title": "I2C and SPI",
+       "summary": "The two small buses that connect chips inside almost every device.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "I2C uses two wires: SDA (data) and SCL (clock). Many devices share the same two wires, and each one has its own 7-bit address. The controller starts every transfer by sending an address and a read/write bit."
+        },
+        {
+         "type": "code",
+         "text": "7-bit address 0x50  ->  as an 8-bit write byte: 0xA0, read byte: 0xA1\n(8-bit value) >> 1 = 7-bit address"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "0x50 is the usual address of a display's EDID memory (its description of itself).",
+          "0x37 is the usual address of a monitor's DDC/CI control channel.",
+          "0x68 is common for real-time clocks."
+         ]
+        },
+        {
+         "type": "warn",
+         "text": "Some tools print 8-bit addresses and some print 7-bit ones. Always check which, or you will talk to the wrong device."
+        },
+        {
+         "type": "p",
+         "text": "SPI uses four wires: SCLK, MOSI, MISO and a chip-select line for each device. It has no addresses; you pick a device by pulling its chip-select low. It is faster than I2C and common for flash memory chips."
+        },
+        {
+         "type": "tip",
+         "text": "An I2C scan tries every address and lists the ones that answer (ACK). It is a quick, read-only way to see what is on a bus."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "How does an I2C controller choose which device to talk to?",
+         "options": [
+          "It pulls a chip-select line low",
+          "It uses a different wire for each device",
+          "It sends that device's address",
+          "It broadcasts to everything"
+         ],
+         "correct": 2,
+         "explanation": "I2C devices share two wires and are told apart by address. Chip-select is SPI."
+        },
+        {
+         "type": "single",
+         "prompt": "A tool shows an 8-bit write address of 0xA0. What is the 7-bit address?",
+         "options": [
+          "0xA0",
+          "0x20",
+          "0x50",
+          "0xA1"
+         ],
+         "correct": 2,
+         "explanation": "Shift right by one bit: 0xA0 >> 1 = 0x50."
+        },
+        {
+         "type": "single",
+         "prompt": "How does SPI choose which device to talk to?",
+         "options": [
+          "A chip-select line for each device",
+          "A 7-bit address",
+          "The baud rate",
+          "The device's MAC address"
+         ],
+         "correct": 0,
+         "explanation": "SPI has no addresses; each device has its own chip-select wire."
+        }
+       ]
+      },
+      {
+       "slug": "usb-and-network-packets",
+       "title": "USB and network packets",
+       "summary": "How USB devices introduce themselves, and how a network packet is built in layers.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "USB is controlled by the host. When you plug a device in it identifies itself with a vendor ID and product ID (VID and PID) and a class such as HID (keyboards), mass storage, or CDC (serial). A USB-to-serial adapter shows up as a serial port you can open like any other."
+        },
+        {
+         "type": "p",
+         "text": "A network packet is a set of nested envelopes. Each layer adds a header in front of the data it carries."
+        },
+        {
+         "type": "code",
+         "text": "Ethernet header   14 bytes\nIPv4 header       20 bytes\nUDP header         8 bytes\n------------------------\nheaders total     42 bytes -> payload starts at byte 43 (counting from 1)"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "A VLAN tag adds 4 bytes to the Ethernet header, so the payload then starts at byte 47.",
+          "The IPv4 protocol field is 0x11 for UDP and 0x06 for TCP."
+         ]
+        },
+        {
+         "type": "tip",
+         "text": "In the loose sense, a packet is any structured chunk of bytes with a header, a payload and usually a checksum. Hardware protocols follow the same idea."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "How many bytes do plain Ethernet + IPv4 + UDP headers use together?",
+         "options": [
+          "42",
+          "28",
+          "34",
+          "64"
+         ],
+         "correct": 0,
+         "explanation": "14 + 20 + 8 = 42, so the payload starts at byte 43."
+        },
+        {
+         "type": "single",
+         "prompt": "Which pair of numbers identifies a USB device's make and model?",
+         "options": [
+          "VID and PID",
+          "IP and MAC",
+          "SDA and SCL",
+          "TX and RX"
+         ],
+         "correct": 0,
+         "explanation": "Vendor ID and product ID are reported when a USB device enumerates."
+        },
+        {
+         "type": "single",
+         "prompt": "A VLAN tag is added to an Ethernet frame. How many extra bytes does it use?",
+         "options": [
+          "4",
+          "2",
+          "8",
+          "0"
+         ],
+         "correct": 0,
+         "explanation": "The 802.1Q tag is 4 bytes, shifting everything after it."
+        }
+       ]
+      }
+     ],
+     "puzzles": [
+      {
+       "slug": "frame-decoder",
+       "title": "Frame decoder",
+       "icon": "🔣",
+       "blurb": "Read raw hex captured from a serial line and find what it says.",
+       "requires": "bits-bytes-and-hex",
+       "modes": {
+        "easy": {
+         "story": "A little serial adapter has been recording what a screen controller says. The recording is in hex, because that is how bytes are shown.",
+         "goal": "What message does the controller send? Decode rx.hex and submit the text (lower case is fine).",
+         "files": {
+          "rx.hex": "50 41 4E 45 4C 20 4F 4B\n"
+         },
+         "answers": [
+          "panel ok"
+         ],
+         "hints": [
+          "Hex digits like 50 41 are ASCII codes. The 'unhex' command turns them into text.",
+          "Try: cat rx.hex | unhex"
+         ],
+         "solution": [
+          "cat rx.hex | unhex"
+         ]
+        },
+        "normal": {
+         "story": "A controller board sends one short text report per line. In the capture every line ends with byte 0A (a newline), so the lines run together. One report is an error.",
+         "goal": "What error code does the controller report after ERR: ? Submit just the code.",
+         "files": {
+          "rx.hex": "4F 4B 0A 4F 4B 0A 45 52 52 3A 4F 56 45 52 56 4F 4C 54 0A 4F 4B 0A\n"
+         },
+         "answers": [
+          "overvolt"
+         ],
+         "hints": [
+          "unhex shows non-printable bytes like 0A as a dot. The dots separate the reports.",
+          "Try: cat rx.hex | unhex"
+         ],
+         "solution": [
+          "cat rx.hex | unhex"
+         ]
+        },
+        "hard": {
+         "story": "Six frames came off a noisy line. Each is HEADER(AA 55) LEN CMD PAYLOAD CHECKSUM, and the checksum is the XOR of every byte before it. One frame was corrupted in transit: its checksum byte no longer matches.",
+         "goal": "What checksum byte should the corrupted frame have carried? Submit it as two hex digits, like 3F.",
+         "files": {
+          "capture.hex": "AA 55 01 01 FF\nAA 55 02 10 20 CD\nAA 55 02 10 40 AD\nAA 55 02 02 01 A4\nAA 55 02 10 60 8D\nAA 55 01 03 FD\n"
+         },
+         "answers": [
+          "fe",
+          "0xfe"
+         ],
+         "hints": [
+          "Use: checksum xor <the bytes of one frame without its last byte>",
+          "Check every frame. Only one gives a different answer to the byte it carries.",
+          "Compare the checksum command's answer with the last byte of each line."
+         ],
+         "solution": [
+          "cat capture.hex",
+          "checksum xor AA 55 01 01",
+          "checksum xor AA 55 02 10 20",
+          "checksum xor AA 55 02 10 40",
+          "checksum xor AA 55 02 02 01",
+          "checksum xor AA 55 02 10 60",
+          "checksum xor AA 55 01 03"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "baud-detective",
+       "title": "Baud detective",
+       "icon": "⏱️",
+       "blurb": "Measure pulses on a line and work out its speed.",
+       "requires": "serial-uart",
+       "modes": {
+        "easy": {
+         "story": "You tapped the TX line of an unknown controller with a logic analyser. The shortest pulse it sent is written down for you.",
+         "goal": "Which standard baud rate is the line using? Use standard-bauds.txt.",
+         "files": {
+          "scope.txt": "shortest pulse: 104 microseconds\n",
+          "standard-bauds.txt": "baud    bit time (microseconds)\n4800    208.3\n9600    104.2\n19200   52.1\n38400   26.0\n57600   17.4\n115200  8.7\n230400  4.3\n"
+         },
+         "answers": [
+          "9600"
+         ],
+         "hints": [
+          "Baud is about 1 divided by the bit time.",
+          "Compare the pulse with standard-bauds.txt."
+         ],
+         "solution": [
+          "cat scope.txt",
+          "cat standard-bauds.txt"
+         ]
+        },
+        "normal": {
+         "story": "The analyser logged the width of every pulse in microseconds, one per line. Every pulse is a whole number of bit times, so the shortest one is a single bit.",
+         "goal": "Which standard baud rate is the line using?",
+         "files": {
+          "scope.txt": "52\n104\n52\n156\n52\n104\n53\n52\n208\n52\n104\n51\n",
+          "standard-bauds.txt": "baud    bit time (microseconds)\n4800    208.3\n9600    104.2\n19200   52.1\n38400   26.0\n57600   17.4\n115200  8.7\n230400  4.3\n"
+         },
+         "answers": [
+          "19200"
+         ],
+         "hints": [
+          "Find the smallest number: sort -n scope.txt | head -n 1",
+          "Then look up the matching bit time in standard-bauds.txt."
+         ],
+         "solution": [
+          "sort -n scope.txt | head -n 1",
+          "cat standard-bauds.txt"
+         ]
+        },
+        "hard": {
+         "story": "This sender never sends a lone bit: every pulse is at least 2 bit times long, so the shortest pulse in the log is 2 bit times, not 1. Pulse widths are in microseconds.",
+         "goal": "Which standard baud rate is the line using?",
+         "files": {
+          "scope.txt": "35\n52\n70\n87\n52\n35\n70\n105\n35\n52\n87\n70\n",
+          "standard-bauds.txt": "baud    bit time (microseconds)\n4800    208.3\n9600    104.2\n19200   52.1\n38400   26.0\n57600   17.4\n115200  8.7\n230400  4.3\n"
+         },
+         "answers": [
+          "57600"
+         ],
+         "hints": [
+          "Divide the shortest pulse by 2 to get one bit time.",
+          "calc '2 * 1000000 / 35' gives the baud directly. Then pick the nearest standard rate."
+         ],
+         "solution": [
+          "sort -n scope.txt | head -n 1",
+          "calc '2 * 1000000 / 35'",
+          "cat standard-bauds.txt"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "whos-on-the-bus",
+       "title": "Who's on the bus?",
+       "icon": "🚌",
+       "blurb": "Read I2C scans and spot the device you are looking for.",
+       "requires": "i2c-and-spi",
+       "modes": {
+        "easy": {
+         "story": "You scanned the I2C bus on the cable between a PC and a display. The scan lists the 7-bit addresses that answered.",
+         "goal": "Which address is the display's EDID memory? Answer like 0x1F.",
+         "files": {
+          "scan.txt": "0x37 ACK\n0x50 ACK\n0x68 ACK\n",
+          "known-addresses.txt": "address  device\n0x37     monitor DDC/CI control\n0x3C     OLED display\n0x48     temperature sensor\n0x4A     ambient light sensor\n0x50     display EDID memory\n0x68     real-time clock\n"
+         },
+         "answers": [
+          "0x50",
+          "50"
+         ],
+         "hints": [
+          "known-addresses.txt lists what each address usually is.",
+          "grep -i edid known-addresses.txt"
+         ],
+         "solution": [
+          "cat scan.txt",
+          "grep -i edid known-addresses.txt"
+         ]
+        },
+        "normal": {
+         "story": "This scanner prints 8-bit write addresses, not 7-bit ones. It found A0, 6E and D0. The 7-bit address is the 8-bit value shifted right by one bit.",
+         "goal": "What is the 7-bit address of the display's EDID memory? Answer like 0x1F.",
+         "files": {
+          "scan-8bit.txt": "A0 ACK\n6E ACK\nD0 ACK\n",
+          "known-addresses.txt": "address  device\n0x37     monitor DDC/CI control\n0x3C     OLED display\n0x48     temperature sensor\n0x4A     ambient light sensor\n0x50     display EDID memory\n0x68     real-time clock\n"
+         },
+         "answers": [
+          "0x50",
+          "50"
+         ],
+         "hints": [
+          "calc can shift: calc '0xA0 >> 1'",
+          "Compare the results with known-addresses.txt."
+         ],
+         "solution": [
+          "cat scan-8bit.txt",
+          "calc '0xA0 >> 1'",
+          "grep -i edid known-addresses.txt"
+         ]
+        },
+        "hard": {
+         "story": "Two I2C buses (bus-a.txt and bus-b.txt) were scanned. A stuck bus makes every address look like it answers, so it is useless. The healthy bus has just a few devices, and one of them is not in known-addresses.txt.",
+         "goal": "What is the address of the unknown device on the healthy bus? Answer like 0x1F.",
+         "files": {
+          "bus-a.txt": "0x08 ACK\n0x09 ACK\n0x0A ACK\n0x0B ACK\n0x0C ACK\n0x0D ACK\n0x0E ACK\n0x0F ACK\n0x10 ACK\n0x11 ACK\n0x12 ACK\n0x13 ACK\n0x14 ACK\n0x15 ACK\n0x16 ACK\n0x17 ACK\n0x18 ACK\n0x19 ACK\n0x1A ACK\n0x1B ACK\n0x1C ACK\n0x1D ACK\n0x1E ACK\n0x1F ACK\n0x20 ACK\n0x21 ACK\n0x22 ACK\n0x23 ACK\n0x24 ACK\n0x25 ACK\n0x26 ACK\n0x27 ACK\n0x28 ACK\n0x29 ACK\n0x2A ACK\n0x2B ACK\n0x2C ACK\n0x2D ACK\n0x2E ACK\n0x2F ACK\n0x30 ACK\n0x31 ACK\n0x32 ACK\n0x33 ACK\n0x34 ACK\n0x35 ACK\n0x36 ACK\n0x37 ACK\n0x38 ACK\n0x39 ACK\n0x3A ACK\n0x3B ACK\n0x3C ACK\n0x3D ACK\n0x3E ACK\n0x3F ACK\n0x40 ACK\n0x41 ACK\n0x42 ACK\n0x43 ACK\n0x44 ACK\n0x45 ACK\n0x46 ACK\n0x47 ACK\n0x48 ACK\n0x49 ACK\n0x4A ACK\n0x4B ACK\n0x4C ACK\n0x4D ACK\n0x4E ACK\n0x4F ACK\n0x50 ACK\n0x51 ACK\n0x52 ACK\n0x53 ACK\n0x54 ACK\n0x55 ACK\n0x56 ACK\n0x57 ACK\n0x58 ACK\n0x59 ACK\n0x5A ACK\n0x5B ACK\n0x5C ACK\n0x5D ACK\n0x5E ACK\n0x5F ACK\n0x60 ACK\n0x61 ACK\n0x62 ACK\n0x63 ACK\n0x64 ACK\n0x65 ACK\n0x66 ACK\n0x67 ACK\n0x68 ACK\n0x69 ACK\n0x6A ACK\n0x6B ACK\n0x6C ACK\n0x6D ACK\n0x6E ACK\n0x6F ACK\n0x70 ACK\n0x71 ACK\n0x72 ACK\n0x73 ACK\n0x74 ACK\n0x75 ACK\n0x76 ACK\n0x77 ACK\n",
+          "bus-b.txt": "0x37 ACK\n0x50 ACK\n0x5B ACK\n0x68 ACK\n",
+          "known-addresses.txt": "address  device\n0x37     monitor DDC/CI control\n0x3C     OLED display\n0x48     temperature sensor\n0x4A     ambient light sensor\n0x50     display EDID memory\n0x68     real-time clock\n"
+         },
+         "answers": [
+          "0x5b",
+          "5b"
+         ],
+         "hints": [
+          "wc -l counts lines. A bus with over a hundred ACKs is stuck.",
+          "Compare the healthy bus with known-addresses.txt."
+         ],
+         "solution": [
+          "wc -l bus-a.txt",
+          "wc -l bus-b.txt",
+          "cat bus-b.txt",
+          "cat known-addresses.txt"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "packet-layers",
+       "title": "Packet layers",
+       "icon": "📦",
+       "blurb": "Peel the headers off captured packets to reach the message.",
+       "requires": "usb-and-network-packets",
+       "modes": {
+        "easy": {
+         "story": "One network packet was captured as hex. It is Ethernet (14 bytes) + IPv4 (20 bytes) + UDP (8 bytes), and then the message.",
+         "goal": "What text does the packet carry? Skip the 42 header bytes and decode the rest.",
+         "files": {
+          "packet.hex": "02 11 22 33 44 11 02 11 22 33 44 21 08 00 45 00 00 25 00 01 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 13 88 00 11 00 00 53 43 52 45 45 4E 2D 4F 4E\n"
+         },
+         "answers": [
+          "screen-on"
+         ],
+         "hints": [
+          "The payload starts at byte 43. cut -d' ' -f43- packet.hex prints from byte 43.",
+          "Then pipe it into unhex."
+         ],
+         "solution": [
+          "cut -d' ' -f43- packet.hex | unhex"
+         ]
+        },
+        "normal": {
+         "story": "Four UDP packets were captured, one per line (Ethernet, IPv4, UDP, then data). Only one of them was sent to UDP port 9000. The destination port sits in bytes 37 and 38; 9000 is 0x2328, shown as 23 28.",
+         "goal": "What text does the packet for port 9000 carry?",
+         "files": {
+          "capture.txt": "02 11 22 33 44 11 02 11 22 33 44 21 08 00 45 00 00 23 00 01 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 13 88 00 0F 00 00 53 54 41 54 55 53 3F\n02 11 22 33 44 12 02 11 22 33 44 22 08 00 45 00 00 21 00 02 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 1F 90 00 0D 00 00 48 45 4C 4C 4F\n02 11 22 33 44 13 02 11 22 33 44 23 08 00 45 00 00 25 00 03 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 23 28 00 11 00 00 42 52 49 47 48 54 3D 37 30\n02 11 22 33 44 14 02 11 22 33 44 24 08 00 45 00 00 20 00 04 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 13 88 00 0C 00 00 50 49 4E 47\n"
+         },
+         "answers": [
+          "bright=70"
+         ],
+         "hints": [
+          "Find the line with 23 28: grep ' 23 28 ' capture.txt",
+          "The payload starts at byte 43: cut -d' ' -f43-, then unhex."
+         ],
+         "solution": [
+          "grep ' 23 28 ' capture.txt | cut -d' ' -f43- | unhex"
+         ]
+        },
+        "hard": {
+         "story": "Four UDP packets were captured, one per line. Some have a VLAN tag (Ethernet type 81 00), which adds 4 bytes and moves everything after it. Both the packets to port 9000 are shown, but only the tagged one came from the controller on VLAN 100 (tag bytes 00 64).",
+         "goal": "What text does the VLAN-tagged packet for port 9000 carry? Port 9000 is 23 28.",
+         "files": {
+          "capture.txt": "02 11 22 33 44 11 02 11 22 33 44 21 81 00 00 64 08 00 45 00 00 25 00 01 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 13 88 00 11 00 00 4B 45 45 50 41 4C 49 56 45\n02 11 22 33 44 12 02 11 22 33 44 22 81 00 00 64 08 00 45 00 00 27 00 02 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 23 28 00 13 00 00 49 4E 50 55 54 3D 48 44 4D 49 32\n02 11 22 33 44 13 02 11 22 33 44 23 08 00 45 00 00 21 00 03 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 9C 40 1F 90 00 0D 00 00 48 45 4C 4C 4F\n02 11 22 33 44 14 02 11 22 33 44 24 08 00 45 00 00 21 00 04 40 00 40 11 00 00 C0 A8 01 0A C0 A8 01 32 A0 28 23 28 00 0D 00 00 44 45 43 4F 59\n"
+         },
+         "answers": [
+          "input=hdmi2"
+         ],
+         "hints": [
+          "A tagged frame has 81 00 at bytes 13-14. Its headers total 46 bytes, so the payload starts at byte 47.",
+          "grep ' 81 00 ' capture.txt | grep ' 23 28 ', then cut -d' ' -f47- and unhex."
+         ],
+         "solution": [
+          "grep ' 81 00 ' capture.txt | grep ' 23 28 ' | cut -d' ' -f47- | unhex"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "slug": "laptop-screens",
+     "title": "Laptop Screens and Panels",
+     "icon": "🖥️",
+     "blurb": "How panels, connectors, EDID and DDC/CI really work.",
+     "lessons": [
+      {
+       "slug": "how-a-laptop-screen-works",
+       "title": "How a laptop screen works",
+       "summary": "What is inside a laptop panel, and why a bare panel has no packets to send.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A laptop screen is a grid of pixels (the LCD), a backlight behind it, and a small timing controller (T-con) that reads the incoming video signal and drives the rows and columns of the glass."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Panel glass and T-con",
+          "LED backlight strips and their driver",
+          "A connector, usually eDP on modern laptops or LVDS on older ones"
+         ]
+        },
+        {
+         "type": "warn",
+         "text": "A bare panel has no network port and no IP address. You cannot ping it, and there are no packets in the web sense. It expects a continuous, precisely timed video stream."
+        },
+        {
+         "type": "p",
+         "text": "To use a removed panel you add a controller board that turns HDMI or DisplayPort into the panel's signal and supplies power for the panel and backlight. Those boards are where the control channels live: buttons, a serial service port, and DDC over I2C."
+        },
+        {
+         "type": "tip",
+         "text": "So the real goal becomes: find which small control channel your setup exposes, and learn its packets."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What does a laptop panel expect to receive?",
+         "options": [
+          "Web requests over Wi-Fi",
+          "Ping packets",
+          "A continuous, timed video signal",
+          "A USB drive"
+         ],
+         "correct": 2,
+         "explanation": "Panels display pixels from a video stream. They are not network devices."
+        },
+        {
+         "type": "single",
+         "prompt": "Where do brightness and input-selection commands usually live when you use a removed panel?",
+         "options": [
+          "Inside the panel glass",
+          "In the HDMI cable's shielding",
+          "In the AC adapter",
+          "On the controller board and its control channels"
+         ],
+         "correct": 3,
+         "explanation": "The controller board and the backlight driver handle those settings."
+        },
+        {
+         "type": "single",
+         "prompt": "What is the job of the T-con on a panel?",
+         "options": [
+          "Store the user's files",
+          "Connect to Wi-Fi",
+          "Read the video signal and drive the rows and columns of pixels",
+          "Charge the battery"
+         ],
+         "correct": 2,
+         "explanation": "The timing controller turns the incoming signal into pixel drive."
+        }
+       ]
+      },
+      {
+       "slug": "lvds-and-edp",
+       "title": "LVDS and eDP",
+       "summary": "The two connector types that carry pixels to a laptop panel, and where the packet-like channel is.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "LVDS is the older standard. It sends pixel data on several differential pairs of wires, with a separate clock pair. Connectors are typically 20, 30 or 40 pins."
+        },
+        {
+         "type": "p",
+         "text": "eDP (embedded DisplayPort) is the modern one. It uses a few high-speed lanes for pixels and a small side channel called AUX. The AUX channel carries short request and reply messages, which makes it the closest thing to packets on a panel connector. It is used to read the panel's capability registers (DPCD) and to set things like brightness on some panels."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Differential pairs carry the pixel data.",
+          "AUX carries small control messages (eDP).",
+          "PWM and enable pins control the backlight.",
+          "Power pins feed the panel and backlight."
+         ]
+        },
+        {
+         "type": "warn",
+         "text": "Never guess power pins. Find the panel's model number on its back label, search for its datasheet, and confirm every pin with a meter."
+        },
+        {
+         "type": "tip",
+         "text": "Differential pairs carry pixels, not commands. Do not expect to type into them."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Which connector type has an AUX side channel?",
+         "options": [
+          "LVDS",
+          "VGA",
+          "Both are identical",
+          "eDP"
+         ],
+         "correct": 3,
+         "explanation": "AUX is part of DisplayPort, so eDP has it."
+        },
+        {
+         "type": "single",
+         "prompt": "What do the differential pairs on the connector carry?",
+         "options": [
+          "Control commands",
+          "The pixel data",
+          "The panel's firmware",
+          "Backlight power"
+         ],
+         "correct": 1,
+         "explanation": "Differential pairs are the high-speed video path."
+        },
+        {
+         "type": "single",
+         "prompt": "What is the best source for a panel's pinout?",
+         "options": [
+          "Guessing from the connector shape",
+          "Its datasheet, found from the model number on the back label",
+          "Counting the wires",
+          "Trying 12 V on each pin"
+         ],
+         "correct": 1,
+         "explanation": "Pinouts differ between panels. Guessing power pins can destroy the panel."
+        }
+       ]
+      },
+      {
+       "slug": "edid-and-ddc",
+       "title": "EDID and DDC",
+       "summary": "How a display describes itself to a computer, in 128 bytes you can read yourself.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "EDID is a 128-byte block stored in a small memory chip inside the display. The computer reads it over DDC, which is an I2C bus inside the video cable, at address 0x50. It tells the computer the maker, the resolution and the timing the display wants."
+        },
+        {
+         "type": "code",
+         "text": "bytes 0-7    00 FF FF FF FF FF FF 00   fixed header\nbytes 8-9    maker code (3 letters packed in 2 bytes)\nbytes 54-71  first detailed timing = the native mode\nbyte 127     checksum: all 128 bytes add up to 0 (mod 256)"
+        },
+        {
+         "type": "p",
+         "text": "In the first detailed timing (counting its 18 bytes from 0): bytes 0-1 are the pixel clock, little-endian, in units of 10 kHz. Then:"
+        },
+        {
+         "type": "code",
+         "text": "width  = b2 + ((b4 & 0xF0) << 4)\nheight = b5 + ((b7 & 0xF0) << 4)\nh_blank = b3 + ((b4 & 0x0F) << 8)\nv_blank = b6 + ((b7 & 0x0F) << 8)\nrefresh = pixel_clock / ((width + h_blank) * (height + v_blank))"
+        },
+        {
+         "type": "tip",
+         "text": "Little-endian means the low byte comes first: bytes 40 1D mean 0x1D40."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "At which I2C address does a display keep its EDID?",
+         "options": [
+          "0x50",
+          "0x37",
+          "0x68",
+          "0x6E"
+         ],
+         "correct": 0,
+         "explanation": "EDID memory is at 0x50. 0x37 is the DDC/CI control address."
+        },
+        {
+         "type": "single",
+         "prompt": "Why does EDID's last byte exist?",
+         "options": [
+          "It makes all 128 bytes add up to 0 (mod 256), so corruption can be spotted",
+          "It stores the brightness",
+          "It holds the serial number",
+          "It is the maker's logo"
+         ],
+         "correct": 0,
+         "explanation": "Byte 127 is a checksum chosen to make the total come to zero."
+        },
+        {
+         "type": "single",
+         "prompt": "What do bytes 0 and 1 of the detailed timing hold?",
+         "options": [
+          "The pixel clock, little-endian, in 10 kHz units",
+          "The width in pixels",
+          "The checksum",
+          "The maker code"
+         ],
+         "correct": 0,
+         "explanation": "The pixel clock is stored low byte first."
+        }
+       ]
+      },
+      {
+       "slug": "controller-boards-and-power",
+       "title": "Controller boards and power",
+       "summary": "What a controller board does and which voltages a panel needs.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A controller board accepts HDMI, VGA or DisplayPort and outputs the panel's own signal. It also powers the panel and runs the backlight. Cheap boards are flashed for a specific panel model, and some have a serial service port or on-screen-menu buttons."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Panel logic power (VDD): often 3.3 V for eDP; some LVDS panels use 5 V.",
+          "Backlight power: commonly around 12 V for laptop LED backlights, but check the datasheet.",
+          "BL_EN: enables the backlight.",
+          "PWM: a fast on/off signal whose duty cycle sets the brightness."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "PWM duty 25%  -> dim\nPWM duty 75%  -> bright"
+        },
+        {
+         "type": "warn",
+         "text": "Old CCFL backlights use an inverter that makes around a thousand volts. Do not touch it. Reversing LED backlight polarity or sending it the wrong voltage will ruin it."
+        },
+        {
+         "type": "tip",
+         "text": "Measure every pin with a multimeter and match it to the datasheet before connecting power."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What does the duty cycle of the PWM pin control?",
+         "options": [
+          "Screen resolution",
+          "Baud rate",
+          "Backlight brightness",
+          "The EDID"
+         ],
+         "correct": 2,
+         "explanation": "A higher duty cycle means the backlight is on for more of each cycle, so it looks brighter."
+        },
+        {
+         "type": "single",
+         "prompt": "What voltage do laptop LED backlights commonly use?",
+         "options": [
+          "Around 12 V, but check the datasheet",
+          "Exactly 1.8 V",
+          "Mains voltage",
+          "Always 5 V"
+         ],
+         "correct": 0,
+         "explanation": "Many use about 12 V, but it varies, so verify."
+        },
+        {
+         "type": "single",
+         "prompt": "Why measure pins before powering a panel?",
+         "options": [
+          "Meters make the screen brighter",
+          "It is required by HDMI",
+          "It resets the T-con",
+          "Pinouts and voltages vary between panels"
+         ],
+         "correct": 3,
+         "explanation": "A wrong voltage on the wrong pin can destroy the panel."
+        }
+       ]
+      },
+      {
+       "slug": "controlling-brightness-and-input",
+       "title": "Controlling brightness and input",
+       "summary": "Build a real DDC/CI packet by hand: the control channel of a monitor.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "DDC/CI uses the same I2C bus as EDID but talks to address 0x37. A controller board or monitor that supports it accepts commands for brightness, contrast and input. A 'set VCP feature' message looks like this:"
+        },
+        {
+         "type": "code",
+         "text": "6E 51 84 03 <vcp> <hi> <lo> <chk>\n6E = destination 0x37 as a write byte, 51 = source, 84 = 0x80 + 4 bytes follow,\n03 = set VCP feature, vcp = which setting, hi/lo = the value"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "VCP 0x10: brightness",
+          "VCP 0x12: contrast",
+          "VCP 0x60: input source (0x11 HDMI-1, 0x12 HDMI-2, 0x0F DisplayPort-1)",
+          "VCP 0xD6: power mode"
+         ]
+        },
+        {
+         "type": "p",
+         "text": "The checksum is the XOR of every earlier byte in the packet, including the first 6E. For brightness 70 (0x46): 6E ^ 51 ^ 84 ^ 03 ^ 10 ^ 00 ^ 46 = EE, so the full packet is 6E 51 84 03 10 00 46 EE."
+        },
+        {
+         "type": "warn",
+         "text": "Many internal laptop panels do not offer DDC/CI. They are dimmed with PWM, ACPI, or eDP AUX instead. External monitors and most controller boards do offer it."
+        },
+        {
+         "type": "tip",
+         "text": "On Linux, ddcutil uses /dev/i2c-N to do exactly this for monitors on your PC."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What does the DDC/CI checksum cover?",
+         "options": [
+          "The XOR of every earlier byte in the packet",
+          "Only the last byte",
+          "The sum of the value bytes",
+          "Nothing, it is a fixed 0xFF"
+         ],
+         "correct": 0,
+         "explanation": "The checksum byte is chosen from everything before it."
+        },
+        {
+         "type": "single",
+         "prompt": "Which VCP code sets brightness?",
+         "options": [
+          "0x60",
+          "0x10",
+          "0xD6",
+          "0x12"
+         ],
+         "correct": 1,
+         "explanation": "0x10 is brightness, 0x12 contrast, 0x60 input source."
+        },
+        {
+         "type": "single",
+         "prompt": "Which VCP code selects the input source?",
+         "options": [
+          "0x10",
+          "0x12",
+          "0x60",
+          "0xD6"
+         ],
+         "correct": 2,
+         "explanation": "VCP 0x60 is input source select."
+        }
+       ]
+      }
+     ],
+     "puzzles": [
+      {
+       "slug": "read-the-edid",
+       "title": "Read the EDID",
+       "icon": "🖥️",
+       "blurb": "Decode a display's self-description: resolution and refresh rate.",
+       "requires": "edid-and-ddc",
+       "modes": {
+        "easy": {
+         "story": "You read the first detailed timing (18 bytes) out of a display's EDID. It describes the screen's native mode. The cheat sheet shows how to turn it into a resolution.",
+         "goal": "What is the native resolution? Answer as WIDTHxHEIGHT, like 800x600.",
+         "files": {
+          "descriptor.hex": "02 3A 80 18 71 38 2D 40 30 20 36 00 1E 7B 10 00 00 18\n",
+          "cheatsheet.txt": "EDID cheat sheet (first detailed timing; b0 is its first byte, which is byte 54 of the EDID)\n  pixel clock = (b1 * 256 + b0) * 10000 Hz\n  width  = b2 + ((b4 & 0xF0) << 4)\n  height = b5 + ((b7 & 0xF0) << 4)\n  h_blank = b3 + ((b4 & 0x0F) << 8)\n  v_blank = b6 + ((b7 & 0x0F) << 8)\n  refresh = pixel clock / ((width + h_blank) * (height + v_blank))\n"
+         },
+         "answers": [
+          "1920x1080",
+          "1920 1080"
+         ],
+         "hints": [
+          "b2 is the third byte, b4 the fifth, b5 the sixth and b7 the eighth.",
+          "calc '0x80 + ((0x70 & 0xF0) << 4)' style: low byte + (high nibble shifted left 4)."
+         ],
+         "solution": [
+          "cat descriptor.hex",
+          "calc '0x80 + ((0x71 & 0xF0) << 4)'",
+          "calc '0x38 + ((0x40 & 0xF0) << 4)'"
+         ]
+        },
+        "normal": {
+         "story": "This is a full 128-byte EDID, 16 bytes per line. The first detailed timing starts at byte 54, which is line 4 (bytes 48-63), 7th byte on that line.",
+         "goal": "What is the native resolution? Answer as WIDTHxHEIGHT.",
+         "files": {
+          "edid.hex": "00 FF FF FF FF FF FF 00 30 E4 5C 05 01 00 00 00\n0C 18 01 04 90 1F 11 78 02 50 50 50 50 50 50 50\n50 50 50 00 00 00 01 01 01 01 01 01 01 01 01 01\n01 01 01 01 01 01 30 2A 40 A0 60 84 1F 30 30 20\n36 00 1E 7B 10 00 00 18 00 00 00 FC 00 4C 50 31\n37 33 57 44 31 20 20 20 20 0A 00 00 00 10 00 00\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 10\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 A0\n",
+          "cheatsheet.txt": "EDID cheat sheet (first detailed timing; b0 is its first byte, which is byte 54 of the EDID)\n  pixel clock = (b1 * 256 + b0) * 10000 Hz\n  width  = b2 + ((b4 & 0xF0) << 4)\n  height = b5 + ((b7 & 0xF0) << 4)\n  h_blank = b3 + ((b4 & 0x0F) << 8)\n  v_blank = b6 + ((b7 & 0x0F) << 8)\n  refresh = pixel clock / ((width + h_blank) * (height + v_blank))\n"
+         },
+         "answers": [
+          "1600x900",
+          "1600 900"
+         ],
+         "hints": [
+          "Line 4 holds bytes 48-63: head -n 4 edid.hex | tail -n 1",
+          "Then cut out bytes 7 to 14 of that line with cut -d' ' -f7-14."
+         ],
+         "solution": [
+          "head -n 4 edid.hex | tail -n 1 | cut -d' ' -f7-14",
+          "calc '0x40 + ((0x60 & 0xF0) << 4)'",
+          "calc '0x84 + ((0x30 & 0xF0) << 4)'"
+         ]
+        },
+        "hard": {
+         "story": "A full EDID of an unknown panel, 16 bytes per line. The first detailed timing starts at byte 54. You want the refresh rate of that native mode.",
+         "goal": "What refresh rate in Hz does the native mode use? Give a whole number.",
+         "files": {
+          "edid.hex": "00 FF FF FF FF FF FF 00 30 E4 5C 05 01 00 00 00\n0C 18 01 04 90 1F 11 78 02 50 50 50 50 50 50 50\n50 50 50 00 00 00 01 01 01 01 01 01 01 01 01 01\n01 01 01 01 01 01 40 1D 56 C2 50 00 20 30 30 20\n36 00 1E 7B 10 00 00 18 00 00 00 FC 00 4C 50 31\n34 30 57 48 32 20 20 20 20 0A 00 00 00 10 00 00\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 10\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F9\n",
+          "cheatsheet.txt": "EDID cheat sheet (first detailed timing; b0 is its first byte, which is byte 54 of the EDID)\n  pixel clock = (b1 * 256 + b0) * 10000 Hz\n  width  = b2 + ((b4 & 0xF0) << 4)\n  height = b5 + ((b7 & 0xF0) << 4)\n  h_blank = b3 + ((b4 & 0x0F) << 8)\n  v_blank = b6 + ((b7 & 0x0F) << 8)\n  refresh = pixel clock / ((width + h_blank) * (height + v_blank))\n"
+         },
+         "answers": [
+          "60",
+          "60hz",
+          "60 hz"
+         ],
+         "hints": [
+          "Get the 18 bytes of the timing: head -n 4 edid.hex | tail -n 1 | cut -d' ' -f7-14",
+          "Work out width, h_blank, height and v_blank with calc, then the pixel clock (little-endian: second byte is the high one).",
+          "refresh = pixel clock / (total width * total height)"
+         ],
+         "solution": [
+          "head -n 4 edid.hex | tail -n 1 | cut -d' ' -f7-14",
+          "calc '0x56 + ((0x50 & 0xF0) << 4)'",
+          "calc '0xC2 + ((0x50 & 0x0F) << 8)'",
+          "calc '0x00 + ((0x30 & 0xF0) << 4)'",
+          "calc '0x20 + ((0x30 & 0x0F) << 8)'",
+          "calc '0x1D40 * 10000 / (1560 * 800)'"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "probe-the-connector",
+       "title": "Probe the connector",
+       "icon": "🔌",
+       "blurb": "Use meter and logic readings to identify pins before powering anything.",
+       "requires": "controller-boards-and-power",
+       "modes": {
+        "easy": {
+         "story": "A panel's backlight connector has 10 pins. The datasheet pinout is in pinout.txt and your multimeter readings (in volts, against pin 1 as ground) are in readings.txt. You must never connect power until you know which pin is which.",
+         "goal": "Which pin number is the first backlight power pin (BL_VCC)? Answer the number.",
+         "files": {
+          "pinout.txt": "pin 1 GND\npin 2 GND\npin 3 VDD\npin 4 NC\npin 5 BL_EN\npin 6 BL_PWM\npin 7 BL_VCC\npin 8 BL_VCC\npin 9 NC\npin 10 GND\n",
+          "readings.txt": "pin 1 0.00 V\npin 2 0.00 V\npin 3 3.30 V\npin 4 0.00 V\npin 5 3.28 V\npin 6 1.65 V\npin 7 12.04 V\npin 8 12.04 V\npin 9 0.00 V\npin 10 0.00 V\n"
+         },
+         "answers": [
+          "7",
+          "pin 7"
+         ],
+         "hints": [
+          "grep BL_VCC pinout.txt",
+          "Both BL_VCC pins read about 12 V, which matches the datasheet."
+         ],
+         "solution": [
+          "grep BL_VCC pinout.txt",
+          "cat readings.txt"
+         ]
+        },
+        "normal": {
+         "story": "This panel has no printed pinout. You measured all 12 pins against ground. The panel family's datasheet says: logic power (VDD) is 5 V on this family, backlight power is about 12 V, enable and data pins are 3.3 V, and ground reads 0 V.",
+         "goal": "Which pin number is logic power (VDD, about 5 V)?",
+         "files": {
+          "readings.txt": "pin 1: 0.00 V\npin 2: 11.97 V\npin 3: 3.31 V\npin 4: 0.00 V\npin 5: 5.04 V\npin 6: 1.66 V\npin 7: 11.97 V\npin 8: 0.00 V\npin 9: 3.29 V\npin 10: 0.00 V\npin 11: 11.97 V\npin 12: 0.01 V\n"
+         },
+         "answers": [
+          "5",
+          "pin 5"
+         ],
+         "hints": [
+          "Look for the reading near 5 V.",
+          "grep '5.0' readings.txt"
+         ],
+         "solution": [
+          "cat readings.txt",
+          "grep '5.0' readings.txt"
+         ]
+        },
+        "hard": {
+         "story": "You attached a logic analyser to 8 pins of an unlabeled panel connector and captured 16 samples of each (1 = high, 0 = low). One pin is the backlight PWM (it switches rapidly). One is an enable line that switched on once and stayed there. The rest are static.",
+         "goal": "Which pin number carries the backlight PWM signal?",
+         "files": {
+          "logic.txt": "pin 1 0000000000000000\npin 2 1111111111111111\npin 3 1111111111111111\npin 4 0000000011111111\npin 5 0000000000000000\npin 6 1110111011101110\npin 7 1111111111111111\npin 8 0000000000000000\n"
+         },
+         "answers": [
+          "6",
+          "pin 6"
+         ],
+         "hints": [
+          "A PWM line goes up and down many times. An enable line changes once.",
+          "grep 10 logic.txt | grep 01 keeps only lines that contain both a fall and a rise."
+         ],
+         "solution": [
+          "cat logic.txt",
+          "grep 10 logic.txt | grep 01"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "brightness-packet",
+       "title": "Brightness packet",
+       "icon": "💡",
+       "blurb": "Build a real DDC/CI packet and its checksum by hand.",
+       "requires": "controlling-brightness-and-input",
+       "modes": {
+        "easy": {
+         "story": "A monitor controller board accepts DDC/CI. A 'set VCP feature' packet is: 6E 51 84 03 <vcp> <hi> <lo> <checksum>. VCP 10 is brightness. The checksum is the XOR of all the earlier bytes.",
+         "goal": "Build the full packet that sets brightness to 70. Submit all 8 bytes as hex, like 6E 51 ...",
+         "files": {
+          "notes.txt": "packet: 6E 51 84 03 <vcp> <hi> <lo> <checksum>\nvcp 10 = brightness\nvalue = 16-bit number, hi byte first\nchecksum = XOR of all earlier bytes\n"
+         },
+         "answers": [
+          "6e 51 84 03 10 00 46 ee",
+          "6e518403100046ee"
+         ],
+         "hints": [
+          "70 in hex is 0x46. calc '70' shows it.",
+          "Use checksum xor 6E 51 84 03 10 00 46 and append the answer."
+         ],
+         "solution": [
+          "calc '70'",
+          "checksum xor 6E 51 84 03 10 00 46"
+         ]
+        },
+        "normal": {
+         "story": "A controller board accepts DDC/CI. The packet is 6E 51 84 03 <vcp> <hi> <lo> <checksum> with VCP 10 as brightness. This board's maximum brightness value is 255, and the value you send is a share of that.",
+         "goal": "Build the full packet that sets brightness to 40 percent of the maximum. Submit all 8 bytes as hex.",
+         "files": {
+          "notes.txt": "packet: 6E 51 84 03 <vcp> <hi> <lo> <checksum>\nvcp 10 = brightness (max value 255)\nvalue = 16-bit number, hi byte first\nchecksum = XOR of all earlier bytes\n"
+         },
+         "answers": [
+          "6e 51 84 03 10 00 66 ce",
+          "6e518403100066ce"
+         ],
+         "hints": [
+          "calc '255 * 40 / 100' gives the value.",
+          "Then checksum xor over the first 7 bytes."
+         ],
+         "solution": [
+          "calc '255 * 40 / 100'",
+          "checksum xor 6E 51 84 03 10 00 66"
+         ]
+        },
+        "hard": {
+         "story": "You need the board to switch to its second HDMI input. DDC/CI 'set VCP feature' packets start 6E 51 84 03. The input source code and the value for each input are in mccs.txt.",
+         "goal": "Build the full packet that selects HDMI-2. Submit all 8 bytes as hex.",
+         "files": {
+          "mccs.txt": "code  feature\n0x10  brightness\n0x12  contrast\n0x60  input source\n0xD6  power mode\n\ninput source values\n0x01  VGA-1\n0x03  DVI-1\n0x0F  DisplayPort-1\n0x11  HDMI-1\n0x12  HDMI-2\n",
+          "notes.txt": "set VCP: 6E 51 84 03 <vcp> <hi> <lo> <checksum>; checksum = XOR of all earlier bytes\n"
+         },
+         "answers": [
+          "6e 51 84 03 60 00 12 ca",
+          "6e518403600012ca"
+         ],
+         "hints": [
+          "Read mccs.txt: grep -i hdmi mccs.txt",
+          "checksum xor 6E 51 84 03 60 00 12 gives the last byte."
+         ],
+         "solution": [
+          "grep -i hdmi mccs.txt",
+          "checksum xor 6E 51 84 03 60 00 12"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "slug": "talking-to-hardware",
+     "title": "Talking to Hardware Safely",
+     "icon": "🛰️",
+     "blurb": "Adapters, sniffing, building packets and mapping unknown devices.",
+     "lessons": [
+      {
+       "slug": "choose-your-adapter",
+       "title": "Choose your adapter",
+       "summary": "The cheap tools that let your PC speak serial, I2C and watch signals.",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "USB-to-serial (UART) adapter: CP2102, CH340 or FT232 chips. Pick one with a 3.3 V/5 V switch.",
+          "I2C: your PC's own video port exposes DDC as /dev/i2c-N on Linux, or use a USB-I2C bridge.",
+          "Logic analyser: a cheap 8-channel one lets you watch signals without sending anything.",
+          "Multimeter: always first."
+         ]
+        },
+        {
+         "type": "warn",
+         "text": "Set the adapter's voltage switch before you connect anything. A 5 V adapter on a 3.3 V device can ruin it."
+        },
+        {
+         "type": "p",
+         "text": "An adapter that shows up as a serial port can be opened by any terminal program. You then choose the baud rate and send bytes. That is how you talk to controller boards and service ports."
+        },
+        {
+         "type": "tip",
+         "text": "Start with the cheapest read-only tools: a meter and a logic analyser. Add a sender later."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What is the first thing to check on a USB-serial adapter before connecting a device?",
+         "options": [
+          "The cable colour",
+          "Its price",
+          "The baud rate is 300",
+          "Its voltage setting matches the device"
+         ],
+         "correct": 3,
+         "explanation": "Matching logic voltage prevents damage."
+        },
+        {
+         "type": "single",
+         "prompt": "Which tool lets you watch signals without sending anything?",
+         "options": [
+          "A logic analyser",
+          "A level shifter",
+          "A bench power supply",
+          "A USB hub"
+         ],
+         "correct": 0,
+         "explanation": "It only listens."
+        },
+        {
+         "type": "single",
+         "prompt": "On Linux, how can a PC reach a monitor's DDC channel?",
+         "options": [
+          "Through Bluetooth",
+          "Through the speaker jack",
+          "It cannot",
+          "Through /dev/i2c-N from the video port"
+         ],
+         "correct": 3,
+         "explanation": "The video connector carries DDC, and Linux exposes it as an I2C device."
+        }
+       ]
+      },
+      {
+       "slug": "sniff-before-you-send",
+       "title": "Sniff before you send",
+       "summary": "Listen first: capture how the real software talks to the device.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "Before sending anything, capture what the manufacturer's tool or the operating system already sends. Real frames show you the header, the length rules and the checksum."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Tap the TX and RX lines with a logic analyser and decode them as UART.",
+          "Use a USB capture tool to read USB traffic.",
+          "Save each capture with a note of what you pressed."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "Capture one action at a time: change brightness from 10 to 20, then 30. The bytes that change are the value, and the byte at the end that also changes is the checksum."
+        },
+        {
+         "type": "warn",
+         "text": "Sniffing is read-only. Sending is not. Only send once you understand a frame."
+        },
+        {
+         "type": "tip",
+         "text": "Work out the baud rate first from the shortest pulse. If you see garbage, the baud is wrong, not the device."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Why capture traffic before sending?",
+         "options": [
+          "To learn the real header, length and checksum rules",
+          "To make the device faster",
+          "It is required by law",
+          "To hide your actions"
+         ],
+         "correct": 0,
+         "explanation": "Real frames show the protocol you need to copy."
+        },
+        {
+         "type": "single",
+         "prompt": "In captures of brightness 10, 20 and 30, what changes?",
+         "options": [
+          "The header",
+          "The baud rate",
+          "Nothing",
+          "The value byte and the checksum"
+         ],
+         "correct": 3,
+         "explanation": "The value changes and so the checksum must change too."
+        },
+        {
+         "type": "single",
+         "prompt": "You see only garbage bytes on a UART capture. What is the most likely cause?",
+         "options": [
+          "The device is broken",
+          "The cable is too long",
+          "The checksum is XOR",
+          "The baud rate is wrong"
+         ],
+         "correct": 3,
+         "explanation": "Wrong baud produces noise, not silence."
+        }
+       ]
+      },
+      {
+       "slug": "build-and-send-packets",
+       "title": "Build and send packets",
+       "summary": "Work out a frame format from examples, then build your own.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "Most small protocols are shaped like HEADER | LEN | CMD | PAYLOAD | CHECKSUM. From captured examples, look for: bytes that never change (the header), a length byte that grows with the payload, and a checksum that fits one of a few recipes."
+        },
+        {
+         "type": "code",
+         "text": "frame:  AA 55 02 10 32 ??\nxor  = AA^55^02^10^32 = DF\nsum  = (AA+55+02+10+32) & FF = 43\nneg  = (256 - sum) & FF = BD"
+        },
+        {
+         "type": "p",
+         "text": "Test each recipe on a captured frame. Only one will reproduce the checksum on all of them. Then build your own packet by changing one field only."
+        },
+        {
+         "type": "tip",
+         "text": "Replay a captured packet unchanged first. Then change one thing at a time, so you know what caused any difference."
+        },
+        {
+         "type": "warn",
+         "text": "A frame with a wrong checksum is usually ignored or answered with an error. That is normal, and helpful."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "You have several captured packets. What do you do first?",
+         "options": [
+          "Send random bytes",
+          "Change every field at once",
+          "Guess a new baud",
+          "Compare them to find constant bytes, the length rule and the checksum recipe"
+         ],
+         "correct": 3,
+         "explanation": "Comparing examples reveals the structure."
+        },
+        {
+         "type": "single",
+         "prompt": "How many things should you change between one test packet and the next?",
+         "options": [
+          "All of them",
+          "Three",
+          "None, just resend",
+          "One"
+         ],
+         "correct": 3,
+         "explanation": "One change at a time tells you which change mattered."
+        },
+        {
+         "type": "single",
+         "prompt": "What does a device usually do with a frame whose checksum is wrong?",
+         "options": [
+          "Obey it anyway",
+          "Ignore it or answer with an error",
+          "Reset itself",
+          "Turn off the screen"
+         ],
+         "correct": 1,
+         "explanation": "A bad checksum means the frame is probably corrupted."
+        }
+       ]
+      },
+      {
+       "slug": "map-an-unknown-device",
+       "title": "Map an unknown device",
+       "summary": "Find out which commands a device understands, without breaking it.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "To map a device: first find the link settings (baud rate), then the frame shape, then step through the command byte, sending each with an empty payload and watching the reply."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Unknown command: the device answers with an error (in this lab, NAK 04).",
+          "Known command with the wrong payload length: NAK 05. That tells you the command exists.",
+          "Bad checksum: NAK 03. Bad header: NAK 01. Bad length: NAK 02."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "probe /dev/ttyUSB0 --baud 115200 --header 'AA 55' --checksum xor 00-1F"
+        },
+        {
+         "type": "warn",
+         "text": "Some commands erase firmware, reset to a bootloader or restore factory settings. Skip anything that looks like that, and back up first. In this lab, probe skips commands you mark as risky unless you add --force."
+        },
+        {
+         "type": "tip",
+         "text": "Keep a notes file: each baud you tried, each command found, each reply."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "A command replies 'wrong payload length'. What does that tell you?",
+         "options": [
+          "The command does not exist",
+          "The command exists but needs a payload",
+          "The baud is wrong",
+          "The device is broken"
+         ],
+         "correct": 1,
+         "explanation": "An unknown command gets a different error."
+        },
+        {
+         "type": "single",
+         "prompt": "Which kinds of command should you avoid probing?",
+         "options": [
+          "Get version",
+          "Flash, erase, bootloader and factory reset",
+          "Read status",
+          "Read temperature"
+         ],
+         "correct": 1,
+         "explanation": "Those can permanently change or break the device."
+        },
+        {
+         "type": "single",
+         "prompt": "Which baud rates should you try first on an unknown serial device?",
+         "options": [
+          "The highest possible",
+          "Common ones such as 9600 and 115200",
+          "The lowest possible",
+          "Random ones"
+         ],
+         "correct": 1,
+         "explanation": "Most devices use a standard rate, and these are the most common."
+        }
+       ]
+      },
+      {
+       "slug": "other-laptop-parts-and-their-buses",
+       "title": "Other laptop parts and their buses",
+       "summary": "Which bus each part of a laptop uses, so you pick the right tool.",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Keyboard and touchpad: PS/2 or I2C-HID.",
+          "Battery: SMBus (I2C-like), smart battery at address 0x0B.",
+          "Webcam: USB.",
+          "SSD: NVMe over PCIe, or SATA.",
+          "Fan and power control: the embedded controller (EC).",
+          "Screen brightness: PWM, ACPI or eDP AUX.",
+          "Speakers: HDA or I2S."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "Pick the bus first, then the tool. A USB webcam needs a USB-capable tool. A battery needs an SMBus reader. A keyboard on a ribbon cable needs its pinout."
+        },
+        {
+         "type": "warn",
+         "text": "Lithium battery packs can start fires if shorted or damaged. Treat them with respect, and do not write to the battery controller unless you fully understand it."
+        },
+        {
+         "type": "tip",
+         "text": "Take photos and write down every connector before you pull parts out."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Which bus does a laptop webcam usually use?",
+         "options": [
+          "HDMI",
+          "SPI flash",
+          "USB",
+          "VGA"
+         ],
+         "correct": 2,
+         "explanation": "Most laptop webcams are internal USB devices."
+        },
+        {
+         "type": "single",
+         "prompt": "What is the usual SMBus address of a smart battery?",
+         "options": [
+          "0x50",
+          "0x37",
+          "0x68",
+          "0x0B"
+         ],
+         "correct": 3,
+         "explanation": "Smart batteries answer at 0x0B."
+        },
+        {
+         "type": "single",
+         "prompt": "What should you do before removing connectors from a laptop?",
+         "options": [
+          "Photograph and label them",
+          "Pull them quickly",
+          "Cut the cables",
+          "Nothing, they never change"
+         ],
+         "correct": 0,
+         "explanation": "It makes reassembly and pinout work easy."
+        }
+       ]
+      },
+      {
+       "slug": "safety-and-ethics",
+       "title": "Safety and ethics",
+       "summary": "Rules that keep you, your parts and other people safe.",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Only work on hardware you own or have permission to test.",
+          "Power off and unplug before wiring. Remove the battery.",
+          "Use an anti-static habit: touch grounded metal first.",
+          "Use a current-limited bench supply when you can.",
+          "Never touch an inverter or a CCFL backlight circuit.",
+          "Back up firmware before any write."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "Learning how a device accepts packets is a normal part of engineering and repair. Using that skill to break into someone else's device is not. Stay on the right side of that line."
+        },
+        {
+         "type": "warn",
+         "text": "Do not flash firmware of unknown origin, and do not bypass locks on devices that are not yours."
+        },
+        {
+         "type": "tip",
+         "text": "Write down what you plan to do, then do it in the smallest safe step."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Before attaching a new wire to a device you are testing, what should you do?",
+         "options": [
+          "Power it off and confirm voltages",
+          "Switch it on first",
+          "Use a thicker wire",
+          "Hold it with wet hands"
+         ],
+         "correct": 0,
+         "explanation": "Wiring under power is how parts get damaged."
+        },
+        {
+         "type": "single",
+         "prompt": "Whose hardware is it appropriate to probe?",
+         "options": [
+          "Anyone's, if you are curious",
+          "Your neighbour's router",
+          "Your own, or hardware you have permission to test",
+          "Any device at the library"
+         ],
+         "correct": 2,
+         "explanation": "Permission is the line between learning and abuse."
+        },
+        {
+         "type": "single",
+         "prompt": "What should you do before running a command that writes firmware?",
+         "options": [
+          "Back up the existing firmware",
+          "Disconnect the ground",
+          "Run it twice",
+          "Nothing"
+         ],
+         "correct": 0,
+         "explanation": "A backup lets you recover when a write goes wrong."
+        }
+       ]
+      }
+     ],
+     "puzzles": [
+      {
+       "slug": "replay-and-modify",
+       "title": "Replay and modify",
+       "icon": "🔁",
+       "blurb": "Work out a checksum recipe from captures, then craft your own frame.",
+       "requires": "build-and-send-packets",
+       "modes": {
+        "easy": {
+         "story": "The vendor's app was captured setting a controller's brightness to 10, 20 and 30. Frames look like HEADER LEN CMD LEVEL CHECKSUM. The checksum is the XOR of all earlier bytes.",
+         "goal": "Build the frame that sets level 50 (0x32). Submit it as hex bytes.",
+         "files": {
+          "capture.txt": "set level 10: AA 55 02 10 0A E7\nset level 20: AA 55 02 10 14 F9\nset level 30: AA 55 02 10 1E F3\n"
+         },
+         "answers": [
+          "aa 55 02 10 32 df",
+          "aa55021032df"
+         ],
+         "hints": [
+          "calc '50' shows 0x32.",
+          "checksum xor AA 55 02 10 32"
+         ],
+         "solution": [
+          "cat capture.txt",
+          "checksum xor AA 55 02 10 32"
+         ]
+        },
+        "normal": {
+         "story": "Captured frames set the brightness to 10, 20 and 30 on a different board. Same shape (HEADER LEN CMD LEVEL CHECKSUM), but the vendor does not say how the checksum is calculated: XOR or SUM.",
+         "goal": "Work out the checksum recipe, then build the frame for level 50 (0x32). Submit it as hex bytes.",
+         "files": {
+          "capture.txt": "set level 10: AA 55 02 10 0A 1B\nset level 20: AA 55 02 10 14 25\nset level 30: AA 55 02 10 1E 2F\n"
+         },
+         "answers": [
+          "aa 55 02 10 32 43",
+          "aa5502103243"
+         ],
+         "hints": [
+          "Take one captured frame without its last byte and run checksum xor, then checksum sum.",
+          "The recipe that matches the last byte on every frame is the right one."
+         ],
+         "solution": [
+          "cat capture.txt",
+          "checksum xor AA 55 02 10 0A",
+          "checksum sum AA 55 02 10 0A",
+          "checksum sum AA 55 02 10 32"
+         ]
+        },
+        "hard": {
+         "story": "This board's frames are HEADER LEN CMD VALUE-HIGH VALUE-LOW CHECKSUM. The value is 16 bits. The checksum is one of XOR, SUM or NEG (negated sum: (256 - sum) and FF). Three captures set the level to 16, 32 and 48.",
+         "goal": "Work out the recipe, then build the frame for level 50. Submit it as hex bytes.",
+         "files": {
+          "capture.txt": "set level 16: A5 5A 03 20 00 10 CE\nset level 32: A5 5A 03 20 00 20 BE\nset level 48: A5 5A 03 20 00 30 AE\n"
+         },
+         "answers": [
+          "a5 5a 03 20 00 32 ac",
+          "a55a03200032ac"
+         ],
+         "hints": [
+          "Try all three recipes on the first captured frame (without its last byte).",
+          "NEG: checksum neg ...",
+          "LEN counts the command and payload bytes: here 03."
+         ],
+         "solution": [
+          "cat capture.txt",
+          "checksum xor A5 5A 03 20 00 10",
+          "checksum sum A5 5A 03 20 00 10",
+          "checksum neg A5 5A 03 20 00 10",
+          "checksum neg A5 5A 03 20 00 32"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "wake-the-controller",
+       "title": "Wake the controller",
+       "icon": "🛰️",
+       "blurb": "Talk to a simulated serial device: find its speed, its commands and its secrets, safely.",
+       "requires": "map-an-unknown-device",
+       "modes": {
+        "easy": {
+         "story": "A controller board is plugged into your PC through a USB serial adapter. Its manual (notes.txt) gives the link settings and the frame format. This is a safe simulation: type 'devices' to see it.",
+         "goal": "What firmware version does the controller report? Ask it with the get_version command and decode the reply.",
+         "files": {
+          "notes.txt": "Link: 9600 baud, 8N1\nFrame: AA 55 <LEN> <CMD> <PAYLOAD...> <CHECKSUM>\nLEN = 1 + number of payload bytes\nChecksum = XOR of every earlier byte\nCommand 01 = get_version. The reply uses command 81 and the version text as ASCII.\n"
+         },
+         "devices": {
+          "/dev/ttyUSB0": {
+           "label": "Screen controller (USB serial adapter)",
+           "link": "uart",
+           "baud": 9600,
+           "header": "AA 55",
+           "checksum": "xor",
+           "commands": {
+            "01": {
+             "name": "get_version",
+             "payload_len": 0,
+             "reply": "56 31 2E 32 2E 30"
+            },
+            "02": {
+             "name": "get_status",
+             "payload_len": 0,
+             "reply": "01"
+            }
+           },
+           "risky": []
+          }
+         },
+         "answers": [
+          "v1.2.0",
+          "1.2.0"
+         ],
+         "hints": [
+          "First: devices. Then: checksum xor AA 55 01 01 to get the last byte.",
+          "send --baud 9600 /dev/ttyUSB0 AA 55 01 01 FF, then unhex the ASCII part of the reply."
+         ],
+         "solution": [
+          "devices",
+          "checksum xor AA 55 01 01",
+          "send --baud 9600 /dev/ttyUSB0 AA 55 01 01 FF",
+          "echo '56 31 2E 32 2E 30' | unhex"
+         ]
+        },
+        "normal": {
+         "story": "You found a driver board with no manual, apart from a photo of a sticker (sticker.txt). The sticker says only that the board uses header AA 55 and an XOR checksum. The baud rate is unknown. Cheap boards usually use 9600 or 115200. Only command 01 is mentioned anywhere, but others exist.",
+         "goal": "Find the board's model string. It is returned by one of the commands you have not been told about.",
+         "files": {
+          "sticker.txt": "Header: AA 55\nChecksum: XOR\nBaud: not printed\n"
+         },
+         "devices": {
+          "/dev/ttyUSB0": {
+           "label": "Unknown driver board (USB serial adapter)",
+           "link": "uart",
+           "baud": 115200,
+           "header": "AA 55",
+           "checksum": "xor",
+           "commands": {
+            "01": {
+             "name": "get_version",
+             "payload_len": 0,
+             "reply": "56 30 2E 39"
+            },
+            "03": {
+             "name": "get_temp",
+             "payload_len": 0,
+             "reply": "2A"
+            },
+            "05": {
+             "name": "get_model",
+             "payload_len": 0,
+             "reply": "4C 56 44 53 2D 44 52 56 32"
+            }
+           },
+           "risky": []
+          }
+         },
+         "answers": [
+          "lvds-drv2"
+         ],
+         "hints": [
+          "Try send with --baud 9600. If the reply looks like garbage, try 115200.",
+          "probe /dev/ttyUSB0 --baud 115200 --header 'AA 55' --checksum xor 00-0F lists the commands that exist.",
+          "One of the replies is text. Decode it with unhex."
+         ],
+         "solution": [
+          "devices",
+          "send --baud 9600 /dev/ttyUSB0 AA 55 01 01 FF",
+          "probe /dev/ttyUSB0 --baud 115200 --header 'AA 55' --checksum xor 00-0F",
+          "checksum xor AA 55 01 05",
+          "send --baud 115200 /dev/ttyUSB0 AA 55 01 05 FB",
+          "echo '4C 56 44 53 2D 44 52 56 32' | unhex"
+         ]
+        },
+        "hard": {
+         "story": "A service port on an unmarked controller board. You captured one exchange from the vendor's tool (capture.txt), but you do not know the baud rate. Some commands on boards like this can wipe the firmware or restart into a bootloader, so a careful engineer does not run them. Your notes mark the dangerous ones. One command asks for a one-byte payload; page 00 is the read-only page.",
+         "goal": "Find the board's serial number (it starts with SN-). Do not run the risky commands.",
+         "files": {
+          "capture.txt": "tool sent:   5A A5 01 01 FF\nboard said:  5A A5 05 81 56 33 2E 31 93\n",
+          "notes.txt": "Marked risky (never run): A5 (factory reset), F0 (bootloader)\nService commands may take a one-byte page number. Page 00 is read-only.\n"
+         },
+         "devices": {
+          "/dev/ttyUSB0": {
+           "label": "Service port of a controller board (USB serial adapter)",
+           "link": "uart",
+           "baud": 57600,
+           "header": "5A A5",
+           "checksum": "neg",
+           "commands": {
+            "01": {
+             "name": "get_version",
+             "payload_len": 0,
+             "reply": "56 33 2E 31"
+            },
+            "02": {
+             "name": "get_status",
+             "payload_len": 0,
+             "reply": "01"
+            },
+            "03": {
+             "name": "get_temp",
+             "payload_len": 0,
+             "reply": "2B"
+            },
+            "7E": {
+             "name": "get_serial",
+             "payload_len": 1,
+             "reply": "53 4E 2D 34 34 37 31 2D 30 30 39 33"
+            },
+            "A5": {
+             "name": "factory_reset",
+             "payload_len": 0,
+             "reply": "00"
+            },
+            "F0": {
+             "name": "enter_bootloader",
+             "payload_len": 0,
+             "reply": "00"
+            }
+           },
+           "risky": [
+            "A5",
+            "F0"
+           ]
+          }
+         },
+         "answers": [
+          "sn-4471-0093"
+         ],
+         "hints": [
+          "Wrong baud gives garbage. Try common rates: 9600, 19200, 38400, 57600, 115200.",
+          "Test the checksum recipe on the captured frame. Only one of xor, sum or neg matches.",
+          "probe over 00-FF skips the risky commands for you. One command replies 'wrong payload length', so it needs a payload byte.",
+          "Send that command with a single payload byte 00."
+         ],
+         "solution": [
+          "cat capture.txt",
+          "send --baud 9600 /dev/ttyUSB0 5A A5 01 01 FF",
+          "checksum neg 5A A5 01 01",
+          "probe /dev/ttyUSB0 --baud 57600 --header '5A A5' --checksum neg 00-FF",
+          "checksum neg 5A A5 02 7E 00",
+          "send --baud 57600 /dev/ttyUSB0 5A A5 02 7E 00 81",
+          "echo '53 4E 2D 34 34 37 31 2D 30 30 39 33' | unhex"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

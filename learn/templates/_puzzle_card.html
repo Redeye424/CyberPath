@@ -1,0 +1,14 @@
+<div class="card puzzle_card{% if not row.unlocked %} locked{% endif %}">
+  <div class="puzzle_head"><span class="course_icon" aria-hidden="true">{{ row.puzzle.icon }}</span>
+    <div><strong>{{ row.puzzle.title }}</strong>{% if row.solved_all %} <span class="badge">all modes solved</span>{% endif %}
+      <div class="muted small">{{ row.puzzle.blurb }}</div></div></div>
+  {% if row.unlocked %}
+    <div class="mode_chips">
+      {% for m in row.modes %}
+        <a class="chip chip_{{ m.mode }}{% if m.solved %} solved{% endif %}" href="{% url 'puzzle' row.puzzle.slug %}?mode={{ m.mode }}">{{ m.label }}{% if m.solved %} ✓{% else %} · {{ m.xp }} XP{% endif %}</a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="small muted">🔒 Unlocks after the lesson <a href="{% url 'lesson' row.course.slug row.lesson.slug %}">{{ row.lesson.title }}</a></p>
+  {% endif %}
+</div>

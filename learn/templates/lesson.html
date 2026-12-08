@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'course' course.slug %}">← {{ course.title }}</a> · lesson {{ number }} of {{ count }}</p>
+<article id="reading" class="reading">
+  <h1>{{ lesson.title }}</h1>
+  {% if completed %}<p class="small">Completed · best score {{ best_score }}%</p>{% endif %}
+  {% for block in lesson.blocks %}
+    {% if block.type == "p" %}<p>{{ block.text }}</p>
+    {% elif block.type == "ul" %}<ul>{% for item in block.items %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% elif block.type == "code" %}<pre><code>{{ block.text }}</code></pre>
+    {% elif block.type == "tip" %}<div class="callout tip"><strong>Tip</strong> {{ block.text }}</div>
+    {% elif block.type == "warn" %}<div class="callout warn"><strong>Careful</strong> {{ block.text }}</div>
+    {% endif %}
+  {% endfor %}
+  <button id="startQuiz" class="button big" type="button">Take the quiz</button>
+</article>
+
+<section id="quiz" class="quiz" hidden>
+  <div class="bar"><div id="quizBar" class="bar_fill" style="width: 0%"></div></div>
+  <p id="quizCount" class="small"></p>
+  <h2 id="quizPrompt"></h2>
+  <p id="quizHint" class="muted small"></p>
+  <div id="quizOptions" class="options"></div>
+  <div id="quizFeedback" class="feedback" hidden role="status"></div>
+  <div class="quiz_actions"><button id="quizAction" class="button big" type="button" disabled>Check</button></div>
+</section>
+
+<section id="result" class="result" hidden>
+  <div class="result_icon" id="resultIcon" aria-hidden="true"></div>
+  <h2 id="resultTitle"></h2>
+  <p id="resultText"></p>
+  <ul id="resultFacts" class="facts"></ul>
+  <ul id="resultShared" class="shared"></ul>
+  <div class="quiz_actions">
+    <button id="retryBtn" class="button big ghost" type="button" hidden>Try again</button>
+    <a id="nextBtn" class="button big" href="#" hidden>Next lesson</a>
+    <a id="courseBtn" class="button big ghost" href="#" hidden>Back to course</a>
+  </div>
+</section>
+
+{% csrf_token %}
+{{ quiz|json_script:"quiz-data" }}
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/lesson.js' %}"></script>{% endblock %}

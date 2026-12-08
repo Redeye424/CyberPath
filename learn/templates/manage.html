@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage content{% endblock %}
+{% block content %}
+<h1>Manage content</h1>
+<p class="muted">Superusers only. Add more courses, puzzles, or whole new subjects (anything, not just cyber security) by importing a JSON bundle.</p>
+<div class="toolbar">
+  <a class="button" href="{% url 'manage_import' %}">Import content</a>
+  <a class="button ghost" href="{% url 'manage_format' %}">Format guide</a>
+  <a class="button ghost" href="{% url 'manage_example' %}">Download example</a>
+  <a class="button ghost" href="{% url 'manage_export' %}">Export imported content</a>
+  <a class="button ghost" href="/admin/">Django admin</a>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="stat_icon" aria-hidden="true">👥</span><strong>{{ user_count }}</strong><span>learners</span></div>
+  <div class="stat"><span class="stat_icon" aria-hidden="true">📚</span><strong>{{ groups|length }}</strong><span>imported section{{ groups|length|pluralize }}</span></div>
+</section>
+
+<h2>Imported content</h2>
+{% for group in groups %}
+  <div class="card manage_group">
+    <div class="manage_head">
+      <div><strong>{% if group.builtin %}🛡️ Cyber Security (built-in section, extra courses){% else %}{{ group.subject.icon }} {{ group.subject.title }}{% endif %}</strong>
+        <span class="muted small"> · {{ group.slug }}{% if not group.builtin and not group.subject.published %} · <span class="badge off">hidden</span>{% endif %}</span></div>
+      {% if not group.builtin %}
+      <div class="row_actions">
+        <form method="post" action="{% url 'manage_action' %}">{% csrf_token %}<input type="hidden" name="kind" value="subject"><input type="hidden" name="slug" value="{{ group.slug }}">
+          <input type="hidden" name="op" value="{% if group.subject.published %}unpublish{% else %}publish{% endif %}"><button class="button small ghost" type="submit">{% if group.subject.published %}Hide{% else %}Show{% endif %}</button></form>
+        <form method="post" action="{% url 'manage_action' %}" data-confirm="Delete this whole section and all its courses and puzzles? Learners' saved progress is kept.">{% csrf_token %}<input type="hidden" name="kind" value="subject"><input type="hidden" name="slug" value="{{ group.slug }}"><input type="hidden" name="op" value="delete"><button class="button small ghost danger" type="submit">Delete</button></form>
+      </div>
+      {% endif %}
+    </div>
+    <table class="manage_table">
+      <thead><tr><th>Course</th><th>Lessons</th><th>Puzzles</th><th></th></tr></thead>
+      <tbody>
+      {% for course in group.courses %}
+        <tr>
+          <td>{{ course.icon }} <strong>{{ course.title }}</strong> <span class="muted small">{{ course.slug }}</span>{% if not course.published %} <span class="badge off">hidden</span>{% endif %}</td>
+          <td>{{ course.lesson_count }}</td><td>{{ course.puzzle_list|length }}</td>
+          <td class="row_actions">
+            <form method="post" action="{% url 'manage_action' %}">{% csrf_token %}<input type="hidden" name="kind" value="course"><input type="hidden" name="slug" value="{{ course.slug }}"><input type="hidden" name="op" value="{% if course.published %}unpublish{% else %}publish{% endif %}"><button class="button small ghost" type="submit">{% if course.published %}Hide{% else %}Show{% endif %}</button></form>
+            <form method="post" action="{% url 'manage_action' %}" data-confirm="Delete this course, its lessons and puzzles? Learners' saved progress is kept.">{% csrf_token %}<input type="hidden" name="kind" value="course"><input type="hidden" name="slug" value="{{ course.slug }}"><input type="hidden" name="op" value="delete"><button class="button small ghost danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+        {% for puzzle in course.puzzle_list %}
+        <tr class="sub_row">
+          <td>↳ {{ puzzle.icon }} {{ puzzle.title }} <span class="muted small">puzzle · {{ puzzle.slug }}</span>{% if not puzzle.published %} <span class="badge off">hidden</span>{% endif %}</td><td></td><td></td>
+          <td class="row_actions">
+            <form method="post" action="{% url 'manage_action' %}">{% csrf_token %}<input type="hidden" name="kind" value="puzzle"><input type="hidden" name="slug" value="{{ puzzle.slug }}"><input type="hidden" name="op" value="{% if puzzle.published %}unpublish{% else %}publish{% endif %}"><button class="button small ghost" type="submit">{% if puzzle.published %}Hide{% else %}Show{% endif %}</button></form>
+            <form method="post" action="{% url 'manage_action' %}" data-confirm="Delete this puzzle?">{% csrf_token %}<input type="hidden" name="kind" value="puzzle"><input type="hidden" name="slug" value="{{ puzzle.slug }}"><input type="hidden" name="op" value="delete"><button class="button small ghost danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% empty %}
+  <p class="muted">Nothing imported yet. Try the example: download it, then use <em>Import content</em>.</p>
+{% endfor %}
+
+<h2>Built-in content <span class="small muted">(part of the code, can't be edited here)</span></h2>
+<div class="card">
+  <p><strong>🛡️ Cyber Security</strong>: {{ builtin_courses|length }} courses, {{ builtin_puzzles|length }} puzzles.</p>
+  <p class="small muted">{% for c in builtin_courses %}{{ c.title }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/manage.js' %}"></script>{% endblock %}

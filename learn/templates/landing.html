@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Learn cyber security{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Learn cyber security, one small lesson a day</h1>
+  <p>{{ courses|length }} courses, {{ lesson_total }} short lessons with quizzes, and hands-on terminal puzzles on easy, normal and hard. Earn XP, build a learning streak, and share your progress to your Streak todos.</p>
+  <a class="button big" href="{% url 'signup' %}">Get started</a>
+  <a class="button big ghost" href="{% url 'login' %}">I have an account</a>
+</section>
+{% for subject in subjects %}
+  {% if subjects|length > 1 %}<h2 class="subject_title"><span aria-hidden="true">{{ subject.icon }}</span> {{ subject.title }}</h2>{% endif %}
+  <section class="grid">
+    {% for course in subject.courses %}
+    <div class="card course_card">
+      <div class="course_icon" aria-hidden="true">{{ course.icon }}</div>
+      <h2>{{ course.title }}</h2>
+      <p class="muted">{{ course.blurb }}</p>
+    </div>
+    {% endfor %}
+  </section>
+{% endfor %}
+{% endblock %}

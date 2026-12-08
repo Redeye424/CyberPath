@@ -1,0 +1,201 @@
+{
+  "format": "cyberpath-bundle",
+  "version": 1,
+  "note": "Example bundle: a brand-new subject (not cyber security) with one course, two lessons and one puzzle.",
+  "subjects": [
+    {
+      "slug": "python-basics",
+      "title": "Python Basics",
+      "icon": "🐍",
+      "blurb": "Learn to read and write Python, one small lesson at a time.",
+      "courses": [
+        {
+          "slug": "python-first-steps",
+          "title": "Python First Steps",
+          "icon": "🐍",
+          "blurb": "Variables, types, loops and lists.",
+          "lessons": [
+            {
+              "slug": "variables-and-types",
+              "title": "Variables and types",
+              "summary": "Store values with names and know what kind of value you have.",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A variable is a name that points at a value. In Python you create one by assigning with =."
+                },
+                {
+                  "type": "code",
+                  "text": "age = 12\nname = \"Sam\"\nprice = 3.5\nis_open = True"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "int: whole numbers like 12",
+                    "float: decimals like 3.5",
+                    "str: text like \"Sam\"",
+                    "bool: True or False"
+                  ]
+                },
+                {
+                  "type": "tip",
+                  "text": "Use type(x) to ask Python what kind of value x holds."
+                },
+                {
+                  "type": "warn",
+                  "text": "\"5\" + 5 is an error: text and numbers don't mix. Convert with int(\"5\") or str(5)."
+                }
+              ],
+              "questions": [
+                {
+                  "type": "single",
+                  "prompt": "What type of value is \"42\" (with quotes)?",
+                  "options": [
+                    "int",
+                    "str",
+                    "float",
+                    "bool"
+                  ],
+                  "correct": 1,
+                  "explanation": "Anything in quotes is text (str), even if it looks like a number."
+                },
+                {
+                  "type": "single",
+                  "prompt": "Which line creates a variable called score holding 10?",
+                  "options": [
+                    "10 = score",
+                    "score == 10",
+                    "score = 10",
+                    "let score 10"
+                  ],
+                  "correct": 2,
+                  "explanation": "A single = assigns. == compares two values."
+                },
+                {
+                  "type": "multi",
+                  "prompt": "Which of these are Python types? Select all that apply.",
+                  "options": [
+                    "int",
+                    "str",
+                    "bool",
+                    "pixel"
+                  ],
+                  "correct": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "explanation": "int, str and bool are built-in types. pixel is not."
+                }
+              ]
+            },
+            {
+              "slug": "loops-and-lists",
+              "title": "Loops and lists",
+              "summary": "Keep many values in a list and repeat work with a for loop.",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A list holds several values in order. A for loop runs the same code once for each item."
+                },
+                {
+                  "type": "code",
+                  "text": "fruits = [\"apple\", \"pear\", \"plum\"]\nfor fruit in fruits:\n    print(fruit)"
+                },
+                {
+                  "type": "tip",
+                  "text": "range(3) gives 0, 1, 2. Counting starts at 0, so the first list item is fruits[0]."
+                }
+              ],
+              "questions": [
+                {
+                  "type": "single",
+                  "prompt": "In fruits = [\"apple\", \"pear\", \"plum\"], what is fruits[0]?",
+                  "options": [
+                    "pear",
+                    "apple",
+                    "plum",
+                    "an error"
+                  ],
+                  "correct": 1,
+                  "explanation": "Python counts from 0, so index 0 is the first item."
+                },
+                {
+                  "type": "single",
+                  "prompt": "How many times does this run?  for n in range(3): print(n)",
+                  "options": [
+                    "2",
+                    "3",
+                    "4",
+                    "0"
+                  ],
+                  "correct": 1,
+                  "explanation": "range(3) produces 0, 1 and 2: three values, so the loop body runs three times."
+                },
+                {
+                  "type": "single",
+                  "prompt": "Which keyword starts a loop over a list?",
+                  "options": [
+                    "loop",
+                    "repeat",
+                    "for",
+                    "each"
+                  ],
+                  "correct": 2,
+                  "explanation": "Python uses for ... in ... to loop over a sequence."
+                }
+              ]
+            }
+          ],
+          "puzzles": [
+            {
+              "slug": "crash-log",
+              "title": "Crash log",
+              "icon": "🐞",
+              "blurb": "Read an application log and name the error that keeps crashing the script.",
+              "requires": "variables-and-types",
+              "story": "A small Python script keeps crashing. Its log is in logs/app.log. Lines look like: date time LEVEL ExceptionName: message.",
+              "goal": "Submit the name of the exception (like ValueError) that happens most often.",
+              "answers": [
+                "TypeError"
+              ],
+              "hints": [
+                "Every problem is on a line containing the word ERROR. grep ERROR logs/app.log shows them.",
+                "The exception name is field 4 of each line: cut -d' ' -f4",
+                "Count each name: ... | sort | uniq -c | sort -rn . The top line wins."
+              ],
+              "files": {
+                "logs/app.log": "2026-12-01 10:00:01 ERROR TypeError: can only concatenate str (not \"int\") to str\n2026-12-01 10:00:09 INFO request ok\n"
+              },
+              "solution": [
+                "grep ERROR logs/app.log"
+              ],
+              "modes": {
+                "easy": {},
+                "normal": {
+                  "files": {
+                    "logs/app.log": "2026-12-01 10:00:00 INFO request ok\n2026-12-01 10:00:01 INFO request ok\n2026-12-01 10:00:02 ERROR TypeError: something went wrong\n2026-12-01 10:00:03 ERROR TypeError: something went wrong\n2026-12-01 10:00:04 INFO request ok\n2026-12-01 10:00:05 ERROR TypeError: something went wrong\n2026-12-01 10:00:06 INFO request ok\n2026-12-01 10:00:07 INFO request ok\n2026-12-01 10:00:08 INFO request ok\n2026-12-01 10:00:09 INFO request ok\n2026-12-01 10:00:10 ERROR TypeError: something went wrong\n2026-12-01 10:00:11 INFO request ok\n2026-12-01 10:00:12 ERROR KeyError: something went wrong\n2026-12-01 10:00:13 INFO request ok\n2026-12-01 10:00:14 INFO request ok\n2026-12-01 10:00:15 ERROR TypeError: something went wrong\n2026-12-01 10:00:16 INFO request ok\n2026-12-01 10:00:17 ERROR TypeError: something went wrong\n2026-12-01 10:00:18 ERROR ValueError: something went wrong\n2026-12-01 10:00:19 ERROR KeyError: something went wrong\n2026-12-01 10:00:20 INFO request ok\n2026-12-01 10:00:21 ERROR TypeError: something went wrong\n2026-12-01 10:00:22 ERROR TypeError: something went wrong\n2026-12-01 10:00:23 ERROR KeyError: something went wrong\n2026-12-01 10:00:24 ERROR TypeError: something went wrong\n2026-12-01 10:00:25 INFO request ok\n2026-12-01 10:00:26 ERROR ValueError: something went wrong\n2026-12-01 10:00:27 INFO request ok\n2026-12-01 10:00:28 INFO request ok\n2026-12-01 10:00:29 INFO request ok\n2026-12-01 10:00:30 INFO request ok\n2026-12-01 10:00:31 INFO request ok\n2026-12-01 10:00:32 ERROR TypeError: something went wrong\n2026-12-01 10:00:33 ERROR TypeError: something went wrong\n2026-12-01 10:00:34 INFO request ok\n2026-12-01 10:00:35 ERROR TypeError: something went wrong\n2026-12-01 10:00:36 ERROR TypeError: something went wrong\n2026-12-01 10:00:37 ERROR KeyError: something went wrong\n2026-12-01 10:00:38 INFO request ok\n2026-12-01 10:00:39 INFO request ok\n2026-12-01 10:00:40 INFO request ok\n2026-12-01 10:00:41 ERROR TypeError: something went wrong\n2026-12-01 10:00:42 INFO request ok\n2026-12-01 10:00:43 INFO request ok\n2026-12-01 10:00:44 ERROR TypeError: something went wrong\n2026-12-01 10:00:45 ERROR TypeError: something went wrong\n2026-12-01 10:00:46 ERROR KeyError: something went wrong\n2026-12-01 10:00:47 INFO request ok\n2026-12-01 10:00:48 INFO request ok\n2026-12-01 10:00:49 ERROR TypeError: something went wrong\n2026-12-01 10:00:50 INFO request ok\n2026-12-01 10:00:51 INFO request ok\n2026-12-01 10:00:52 INFO request ok\n2026-12-01 10:00:53 INFO request ok\n2026-12-01 10:00:54 ERROR TypeError: something went wrong\n2026-12-01 10:00:55 INFO request ok\n2026-12-01 10:00:56 INFO request ok\n2026-12-01 10:00:57 ERROR TypeError: something went wrong\n2026-12-01 10:00:58 INFO request ok\n2026-12-01 10:00:59 ERROR KeyError: something went wrong\n"
+                  },
+                  "solution": [
+                    "grep ERROR logs/app.log | cut -d' ' -f4 | sort | uniq -c | sort -rn"
+                  ]
+                },
+                "hard": {
+                  "story": "The crash log is huge and has two rotated copies. Lines look like: date time LEVEL ExceptionName: message. Careful: older copies may blame a different error.",
+                  "files": {
+                    "logs/app.log": "2026-12-01 10:00:00 ERROR TypeError: something went wrong\n2026-12-01 10:00:01 INFO request ok\n2026-12-01 10:00:02 INFO request ok\n2026-12-01 10:00:03 ERROR ValueError: something went wrong\n2026-12-01 10:00:04 INFO request ok\n2026-12-01 10:00:05 INFO request ok\n2026-12-01 10:00:06 ERROR TypeError: something went wrong\n2026-12-01 10:00:07 ERROR TypeError: something went wrong\n2026-12-01 10:00:08 INFO request ok\n2026-12-01 10:00:09 INFO request ok\n2026-12-01 10:00:10 ERROR KeyError: something went wrong\n2026-12-01 10:00:11 ERROR IndexError: something went wrong\n2026-12-01 10:00:12 ERROR IndexError: something went wrong\n2026-12-01 10:00:13 INFO request ok\n2026-12-01 10:00:14 ERROR IndexError: something went wrong\n2026-12-01 10:00:15 ERROR TypeError: something went wrong\n2026-12-01 10:00:16 INFO request ok\n2026-12-01 10:00:17 INFO request ok\n2026-12-01 10:00:18 ERROR TypeError: something went wrong\n2026-12-01 10:00:19 INFO request ok\n2026-12-01 10:00:20 INFO request ok\n2026-12-01 10:00:21 INFO request ok\n2026-12-01 10:00:22 INFO request ok\n2026-12-01 10:00:23 INFO request ok\n2026-12-01 10:00:24 INFO request ok\n2026-12-01 10:00:25 INFO request ok\n2026-12-01 10:00:26 INFO request ok\n2026-12-01 10:00:27 INFO request ok\n2026-12-01 10:00:28 INFO request ok\n2026-12-01 10:00:29 ERROR ValueError: something went wrong\n2026-12-01 10:00:30 ERROR IndexError: something went wrong\n2026-12-01 10:00:31 INFO request ok\n2026-12-01 10:00:32 INFO request ok\n2026-12-01 10:00:33 ERROR KeyError: something went wrong\n2026-12-01 10:00:34 INFO request ok\n2026-12-01 10:00:35 INFO request ok\n2026-12-01 10:00:36 INFO request ok\n2026-12-01 10:00:37 ERROR KeyError: something went wrong\n2026-12-01 10:00:38 ERROR TypeError: something went wrong\n2026-12-01 10:00:39 INFO request ok\n2026-12-01 10:00:40 ERROR TypeError: something went wrong\n2026-12-01 10:00:41 INFO request ok\n2026-12-01 10:00:42 ERROR TypeError: something went wrong\n2026-12-01 10:00:43 ERROR ValueError: something went wrong\n2026-12-01 10:00:44 ERROR TypeError: something went wrong\n2026-12-01 10:00:45 INFO request ok\n2026-12-01 10:00:46 INFO request ok\n2026-12-01 10:00:47 ERROR TypeError: something went wrong\n2026-12-01 10:00:48 ERROR TypeError: something went wrong\n2026-12-01 10:00:49 INFO request ok\n2026-12-01 10:00:50 ERROR ValueError: something went wrong\n2026-12-01 10:00:51 ERROR IndexError: something went wrong\n2026-12-01 10:00:52 ERROR TypeError: something went wrong\n2026-12-01 10:00:53 INFO request ok\n2026-12-01 10:00:54 ERROR KeyError: something went wrong\n2026-12-01 10:00:55 INFO request ok\n2026-12-01 10:00:56 INFO request ok\n2026-12-01 10:00:57 ERROR TypeError: something went wrong\n2026-12-01 10:00:58 ERROR KeyError: something went wrong\n2026-12-01 10:00:59 ERROR TypeError: something went wrong\n2026-12-01 10:01:00 INFO request ok\n2026-12-01 10:01:01 INFO request ok\n2026-12-01 10:01:02 INFO request ok\n2026-12-01 10:01:03 INFO request ok\n2026-12-01 10:01:04 ERROR ValueError: something went wrong\n2026-12-01 10:01:05 INFO request ok\n2026-12-01 10:01:06 ERROR ValueError: something went wrong\n2026-12-01 10:01:07 ERROR TypeError: something went wrong\n2026-12-01 10:01:08 INFO request ok\n2026-12-01 10:01:09 ERROR TypeError: something went wrong\n2026-12-01 10:01:10 ERROR TypeError: something went wrong\n2026-12-01 10:01:11 ERROR TypeError: something went wrong\n2026-12-01 10:01:12 ERROR KeyError: something went wrong\n2026-12-01 10:01:13 INFO request ok\n2026-12-01 10:01:14 ERROR ValueError: something went wrong\n2026-12-01 10:01:15 ERROR TypeError: something went wrong\n2026-12-01 10:01:16 ERROR TypeError: something went wrong\n2026-12-01 10:01:17 ERROR IndexError: something went wrong\n2026-12-01 10:01:18 ERROR KeyError: something went wrong\n2026-12-01 10:01:19 INFO request ok\n2026-12-01 10:01:20 ERROR TypeError: something went wrong\n2026-12-01 10:01:21 ERROR ValueError: something went wrong\n2026-12-01 10:01:22 ERROR KeyError: something went wrong\n2026-12-01 10:01:23 ERROR TypeError: something went wrong\n2026-12-01 10:01:24 ERROR TypeError: something went wrong\n2026-12-01 10:01:25 INFO request ok\n2026-12-01 10:01:26 ERROR KeyError: something went wrong\n2026-12-01 10:01:27 INFO request ok\n2026-12-01 10:01:28 INFO request ok\n2026-12-01 10:01:29 INFO request ok\n2026-12-01 10:01:30 ERROR TypeError: something went wrong\n2026-12-01 10:01:31 INFO request ok\n2026-12-01 10:01:32 ERROR KeyError: something went wrong\n2026-12-01 10:01:33 ERROR ValueError: something went wrong\n2026-12-01 10:01:34 ERROR TypeError: something went wrong\n2026-12-01 10:01:35 INFO request ok\n2026-12-01 10:01:36 INFO request ok\n2026-12-01 10:01:37 INFO request ok\n2026-12-01 10:01:38 INFO request ok\n2026-12-01 10:01:39 ERROR TypeError: something went wrong\n2026-12-01 10:01:40 INFO request ok\n2026-12-01 10:01:41 ERROR TypeError: something went wrong\n2026-12-01 10:01:42 INFO request ok\n2026-12-01 10:01:43 ERROR TypeError: something went wrong\n2026-12-01 10:01:44 ERROR TypeError: something went wrong\n2026-12-01 10:01:45 ERROR TypeError: something went wrong\n2026-12-01 10:01:46 INFO request ok\n2026-12-01 10:01:47 ERROR TypeError: something went wrong\n2026-12-01 10:01:48 ERROR ValueError: something went wrong\n2026-12-01 10:01:49 INFO request ok\n2026-12-01 10:01:50 ERROR TypeError: something went wrong\n2026-12-01 10:01:51 ERROR KeyError: something went wrong\n2026-12-01 10:01:52 ERROR IndexError: something went wrong\n2026-12-01 10:01:53 ERROR KeyError: something went wrong\n2026-12-01 10:01:54 ERROR ValueError: something went wrong\n2026-12-01 10:01:55 ERROR TypeError: something went wrong\n2026-12-01 10:01:56 INFO request ok\n2026-12-01 10:01:57 INFO request ok\n2026-12-01 10:01:58 INFO request ok\n2026-12-01 10:01:59 INFO request ok\n2026-12-01 10:02:00 INFO request ok\n2026-12-01 10:02:01 ERROR ValueError: something went wrong\n2026-12-01 10:02:02 ERROR KeyError: something went wrong\n2026-12-01 10:02:03 INFO request ok\n2026-12-01 10:02:04 ERROR ValueError: something went wrong\n2026-12-01 10:02:05 ERROR TypeError: something went wrong\n2026-12-01 10:02:06 ERROR TypeError: something went wrong\n2026-12-01 10:02:07 ERROR TypeError: something went wrong\n2026-12-01 10:02:08 ERROR KeyError: something went wrong\n2026-12-01 10:02:09 INFO request ok\n2026-12-01 10:02:10 INFO request ok\n2026-12-01 10:02:11 INFO request ok\n2026-12-01 10:02:12 ERROR TypeError: something went wrong\n2026-12-01 10:02:13 ERROR TypeError: something went wrong\n2026-12-01 10:02:14 INFO request ok\n2026-12-01 10:02:15 INFO request ok\n2026-12-01 10:02:16 ERROR TypeError: something went wrong\n2026-12-01 10:02:17 INFO request ok\n2026-12-01 10:02:18 ERROR ValueError: something went wrong\n2026-12-01 10:02:19 INFO request ok\n2026-12-01 10:02:20 INFO request ok\n2026-12-01 10:02:21 ERROR TypeError: something went wrong\n2026-12-01 10:02:22 ERROR IndexError: something went wrong\n2026-12-01 10:02:23 ERROR TypeError: something went wrong\n2026-12-01 10:02:24 INFO request ok\n2026-12-01 10:02:25 ERROR TypeError: something went wrong\n2026-12-01 10:02:26 ERROR TypeError: something went wrong\n2026-12-01 10:02:27 INFO request ok\n2026-12-01 10:02:28 ERROR TypeError: something went wrong\n2026-12-01 10:02:29 INFO request ok\n",
+                    "logs/app.log.1": "2026-12-01 10:00:00 ERROR TypeError: something went wrong\n2026-12-01 10:00:01 INFO request ok\n2026-12-01 10:00:02 ERROR KeyError: something went wrong\n2026-12-01 10:00:03 ERROR KeyError: something went wrong\n2026-12-01 10:00:04 INFO request ok\n2026-12-01 10:00:05 ERROR TypeError: something went wrong\n2026-12-01 10:00:06 ERROR KeyError: something went wrong\n2026-12-01 10:00:07 ERROR ValueError: something went wrong\n2026-12-01 10:00:08 INFO request ok\n2026-12-01 10:00:09 INFO request ok\n2026-12-01 10:00:10 ERROR ValueError: something went wrong\n2026-12-01 10:00:11 INFO request ok\n2026-12-01 10:00:12 ERROR KeyError: something went wrong\n2026-12-01 10:00:13 INFO request ok\n2026-12-01 10:00:14 INFO request ok\n2026-12-01 10:00:15 INFO request ok\n2026-12-01 10:00:16 INFO request ok\n2026-12-01 10:00:17 ERROR KeyError: something went wrong\n2026-12-01 10:00:18 INFO request ok\n2026-12-01 10:00:19 INFO request ok\n2026-12-01 10:00:20 ERROR KeyError: something went wrong\n2026-12-01 10:00:21 ERROR KeyError: something went wrong\n2026-12-01 10:00:22 INFO request ok\n2026-12-01 10:00:23 ERROR KeyError: something went wrong\n2026-12-01 10:00:24 ERROR ValueError: something went wrong\n2026-12-01 10:00:25 INFO request ok\n2026-12-01 10:00:26 ERROR ValueError: something went wrong\n2026-12-01 10:00:27 INFO request ok\n2026-12-01 10:00:28 INFO request ok\n2026-12-01 10:00:29 INFO request ok\n2026-12-01 10:00:30 INFO request ok\n2026-12-01 10:00:31 INFO request ok\n2026-12-01 10:00:32 ERROR KeyError: something went wrong\n2026-12-01 10:00:33 INFO request ok\n2026-12-01 10:00:34 INFO request ok\n2026-12-01 10:00:35 ERROR TypeError: something went wrong\n2026-12-01 10:00:36 ERROR ValueError: something went wrong\n2026-12-01 10:00:37 INFO request ok\n2026-12-01 10:00:38 INFO request ok\n2026-12-01 10:00:39 INFO request ok\n2026-12-01 10:00:40 INFO request ok\n2026-12-01 10:00:41 ERROR TypeError: something went wrong\n2026-12-01 10:00:42 INFO request ok\n2026-12-01 10:00:43 ERROR KeyError: something went wrong\n2026-12-01 10:00:44 INFO request ok\n2026-12-01 10:00:45 INFO request ok\n2026-12-01 10:00:46 INFO request ok\n2026-12-01 10:00:47 INFO request ok\n2026-12-01 10:00:48 ERROR KeyError: something went wrong\n2026-12-01 10:00:49 ERROR KeyError: something went wrong\n2026-12-01 10:00:50 INFO request ok\n2026-12-01 10:00:51 INFO request ok\n2026-12-01 10:00:52 INFO request ok\n2026-12-01 10:00:53 INFO request ok\n2026-12-01 10:00:54 INFO request ok\n2026-12-01 10:00:55 INFO request ok\n2026-12-01 10:00:56 INFO request ok\n2026-12-01 10:00:57 ERROR KeyError: something went wrong\n2026-12-01 10:00:58 ERROR TypeError: something went wrong\n2026-12-01 10:00:59 ERROR TypeError: something went wrong\n2026-12-01 10:01:00 INFO request ok\n2026-12-01 10:01:01 ERROR ValueError: something went wrong\n2026-12-01 10:01:02 ERROR TypeError: something went wrong\n2026-12-01 10:01:03 ERROR ValueError: something went wrong\n2026-12-01 10:01:04 ERROR ValueError: something went wrong\n2026-12-01 10:01:05 ERROR KeyError: something went wrong\n2026-12-01 10:01:06 ERROR ValueError: something went wrong\n2026-12-01 10:01:07 INFO request ok\n2026-12-01 10:01:08 INFO request ok\n2026-12-01 10:01:09 ERROR TypeError: something went wrong\n2026-12-01 10:01:10 ERROR KeyError: something went wrong\n2026-12-01 10:01:11 ERROR ValueError: something went wrong\n2026-12-01 10:01:12 INFO request ok\n2026-12-01 10:01:13 INFO request ok\n2026-12-01 10:01:14 ERROR ValueError: something went wrong\n2026-12-01 10:01:15 ERROR KeyError: something went wrong\n2026-12-01 10:01:16 ERROR KeyError: something went wrong\n2026-12-01 10:01:17 INFO request ok\n2026-12-01 10:01:18 INFO request ok\n2026-12-01 10:01:19 ERROR KeyError: something went wrong\n",
+                    "logs/README.old": "Only the CURRENT log (app.log) matters. The .1 file is last week's.\n"
+                  },
+                  "solution": [
+                    "grep ERROR logs/app.log | cut -d' ' -f4 | sort | uniq -c | sort -rn"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

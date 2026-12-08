@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">← All courses</a></p>
+<h1><span aria-hidden="true">{{ course.icon }}</span> {{ course.title }}</h1>
+<p class="muted">{{ course.blurb }}</p>
+<div class="bar wide"><div class="bar_fill" style="width: {{ percent }}%"></div></div>
+<p class="small">{{ done }} of {{ total }} lessons and puzzles complete</p>
+<ol class="lesson_list">
+  {% for row in lessons %}
+  <li>
+    <a class="card lesson_row{% if row.completed %} done{% endif %}" href="{% url 'lesson' course.slug row.lesson.slug %}">
+      <span class="lesson_badge" aria-hidden="true">{% if row.completed %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span class="lesson_text"><strong>{{ row.lesson.title }}</strong><span class="muted">{{ row.lesson.summary }}</span></span>
+      {% if row.best_score is not None %}<span class="score">{{ row.best_score }}%</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% if puzzles %}
+<h2>Practise in the terminal</h2>
+<div class="puzzle_grid">
+  {% for row in puzzles %}{% include "_puzzle_card.html" %}{% endfor %}
+</div>
+{% endif %}
+{% if next_slug %}<a class="button big" href="{% url 'lesson' course.slug next_slug %}">{% if done %}Continue{% else %}Start{% endif %}</a>{% endif %}
+{% endblock %}
