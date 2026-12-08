@@ -123,6 +123,9 @@ How it stays safe:
 
 ## Share progress with Streak
 
+> Hosts that only allow internet access through a proxy (PythonAnywhere free accounts) are supported: CyberPath uses the
+> `https_proxy` environment variable automatically. On those hosts Streak must still be on the host's allowlist.
+
 1. Run both sites (Streak on :8000, CyberPath on :8001).
 2. In **Streak → Todos** create a todo, choose **A site or course**, and keep it **non-repeating**
    (a repeating todo resets its progress every time it comes round).

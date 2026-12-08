@@ -26,6 +26,7 @@ import ipaddress
 import json
 import socket
 import ssl
+import urllib.request
 from urllib.parse import urlsplit
 
 WEBHOOK_PATH_PREFIX = "/todos/hook/"
@@ -118,6 +119,21 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
         self.sock = self._tls_context.wrap_socket(raw, server_hostname=self.host)
 
 
+def outbound_proxy(scheme="https"):
+    """
+    (host, port) of the HTTP proxy this server must use for outbound requests, or None.
+    Some hosts (for example PythonAnywhere free accounts) only allow internet access through a proxy,
+    and announce it with the usual https_proxy environment variable.
+    """
+    value = urllib.request.getproxies().get(scheme)
+    if not value:
+        return None
+    parts = urlsplit(value if "://" in value else "http://" + value)
+    if not parts.hostname:
+        return None
+    return parts.hostname, parts.port or 3128
+
+
 def _describe_response(status, body):
     """Turn Streak's answer into a short message. Returns (ok, message)."""
     try:
@@ -156,8 +172,16 @@ def send_progress(url, completed, total, allow_private=False, resolver=socket.ge
     target = parts.path + ("?" + parts.query if parts.query else "")
     body = json.dumps({"completed": int(completed), "total": int(total), "source": "CyberPath"}).encode()
 
-    connection_class = _PinnedHTTPSConnection if parts.scheme == "https" else _PinnedHTTPConnection
-    connection = connection_class(parts.hostname, port, ip, TIMEOUT_SECONDS)
+    proxy = outbound_proxy() if parts.scheme == "https" else None
+    if proxy:
+        # The host only lets us out through a proxy. We still checked above that the name resolves to public
+        # addresses, the certificate is still checked against the real host name, and the proxy applies its own rules.
+        connection = http.client.HTTPSConnection(proxy[0], proxy[1], timeout=TIMEOUT_SECONDS,
+                                                 context=ssl.create_default_context())
+        connection.set_tunnel(parts.hostname, port)
+    else:
+        connection_class = _PinnedHTTPSConnection if parts.scheme == "https" else _PinnedHTTPConnection
+        connection = connection_class(parts.hostname, port, ip, TIMEOUT_SECONDS)
     try:
         connection.request("POST", target, body=body, headers={
             "Content-Type": "application/json",
@@ -169,6 +193,9 @@ def send_progress(url, completed, total, allow_private=False, resolver=socket.ge
     except ssl.SSLCertVerificationError:
         return False, "Streak's security certificate couldn't be verified."
     except (OSError, http.client.HTTPException) as error:
+        if "Tunnel connection failed: 403" in str(error):
+            return False, ("This server's network blocked the connection to Streak. On a PythonAnywhere free account only "
+                           "allowlisted websites can be reached, so Streak has to be on that list.")
         return False, "Couldn't reach Streak (%s)." % type(error).__name__
     finally:
         connection.close()
