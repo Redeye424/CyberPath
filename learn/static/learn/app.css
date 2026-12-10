@@ -225,3 +225,5 @@ input[type=file] { color: var(--muted); }
 .pack_row { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .pack_row p { margin: 0.25rem 0 0; }
 .pack_row form { display: flex; gap: 0.5rem; }
+
+.brand_logo { width: 34px; height: 34px; border-radius: 9px; }

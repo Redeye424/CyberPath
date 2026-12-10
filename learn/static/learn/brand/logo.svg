@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CyberPath logo">
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27394a"/>
+      <stop offset="1" stop-color="#18262f"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4cc9ff"/>
+      <stop offset="1" stop-color="#1899d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#131f24"/>
+  <path d="M256 70 L414 128 V246 C414 342 348 412 256 446 C164 412 98 342 98 246 V128 Z"
+        fill="url(#shield)" stroke="url(#rim)" stroke-width="16" stroke-linejoin="round"/>
+  <!-- the path: a trace that winds up through the shield to its goal -->
+  <path d="M178 336 V270 H256 V206 H338" fill="none" stroke="#1cb0f6" stroke-width="20"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 270 H338" fill="none" stroke="#1cb0f6" stroke-opacity=".45" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="338" cy="270" r="11" fill="#131f24" stroke="#1cb0f6" stroke-opacity=".6" stroke-width="7"/>
+  <circle cx="178" cy="336" r="20" fill="#131f24" stroke="#f1f7fb" stroke-width="10"/>
+  <circle cx="338" cy="206" r="22" fill="#ff9600"/>
+  <circle cx="338" cy="206" r="9" fill="#fff3df"/>
+</svg>
