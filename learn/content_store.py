@@ -37,12 +37,15 @@ def apply_bundle(clean, overwrite=False):
             obj = CustomSubject.objects.filter(slug=subject["slug"]).first()
             fields = {"title": subject["title"], "icon": subject["icon"], "blurb": subject["blurb"]}
             if obj is None:
-                order = (CustomSubject.objects.aggregate(m=Max("order"))["m"] or 0) + 1
+                # order 0 is reserved for subjects that ask to be shown first (above the built-in one)
+                order = 0 if subject.get("first") else (CustomSubject.objects.aggregate(m=Max("order"))["m"] or 0) + 1
                 CustomSubject.objects.create(slug=subject["slug"], order=order, **fields)
                 counts["subjects"] += 1
             elif overwrite:
                 for key, value in fields.items():
                     setattr(obj, key, value)
+                if subject.get("first"):
+                    obj.order = 0
                 obj.save()
                 counts["subjects"] += 1
         for position, course in enumerate(subject["courses"]):

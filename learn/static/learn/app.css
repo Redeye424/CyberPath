@@ -227,3 +227,10 @@ input[type=file] { color: var(--muted); }
 .pack_row form { display: flex; gap: 0.5rem; }
 
 .brand_logo { width: 34px; height: 34px; border-radius: 9px; }
+
+/* beginner help on puzzle pages */
+.newbie { margin: 0 0 1rem; }
+.newbie summary { cursor: pointer; }
+.newbie ul { margin: 0.75rem 0 0; padding-left: 1.2rem; }
+.newbie li { margin: 0.35rem 0; }
+.newbie kbd { background: var(--line); border-radius: 6px; padding: 0 0.4rem; }

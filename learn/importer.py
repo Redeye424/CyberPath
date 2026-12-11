@@ -404,7 +404,7 @@ def validate(data, builtin_course_slugs=(), builtin_puzzle_slugs=(), builtin_sub
             chk.error(swhere, "subject slug %r appears twice." % slug)
         seen_subjects.add(slug)
         out_subject = {
-            "slug": slug, "attach_builtin": attach,
+            "slug": slug, "attach_builtin": attach, "first": subject.get("first") is True and not attach,
             "title": chk.text(subject, "title", swhere, 100, required=not attach, default=""),
             "icon": chk.text(subject, "icon", swhere, 8, required=False, default="📚") or "📚",
             "blurb": chk.text(subject, "blurb", swhere, 300, required=False, default=""),

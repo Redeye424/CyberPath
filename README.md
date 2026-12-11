@@ -103,6 +103,7 @@ overrides), and extra courses added to the built-in Cyber Security section (use 
 Imported puzzles use the same simulated terminal, so any topic can have "investigate these files" puzzles.
 
 **Starter packs:** the import page has an **Install** button for packs shipped in `learn/samples/`. Currently
+**Terminal Basics** (a beginner course: 7 lessons on the lab terminal commands and 4 puzzles) and
 **Hardware & Connectivity** (3 courses, 16 lessons, 9 puzzles: signals, UART, I2C, USB and packets; laptop screens, EDID
 and DDC/CI; sniffing, building packets and probing a simulated device safely). **Update** refreshes an installed pack.
 

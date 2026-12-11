@@ -666,6 +666,7 @@ COURSES = [
                     p("A hash function turns any input into a fixed-size fingerprint. It is one-way: you can't turn the fingerprint back into the input, and a tiny change in the input gives a completely different result."),
                     code("sha256(\"hello\") = 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\nsha256(\"Hello\") = 185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969"),
                     p("Hashes check integrity. If a download page lists the SHA-256 of a file, you can hash your copy and compare: a mismatch means it is corrupted or has been tampered with."),
+                    p("Servers often keep a manifest: a list with one line per file, holding the file's name and the hash it had when it was known to be good. To find tampering you hash every file again and compare with the manifest; a file whose hash changed was edited. In the lab terminal, sha256sum -c manifest-file does that whole comparison and prints OK or FAILED for each file. Manifests are sometimes kept as hidden files, whose names start with a dot (ls -a shows them)."),
                     p("Hashing isn't encryption. Nothing is meant to be recovered from a hash. MD5 and SHA-1 are broken for security uses, so use SHA-256 or better. To prove a message came from someone holding a secret, use an HMAC, which mixes a secret key into the hash."),
                 ],
                 [

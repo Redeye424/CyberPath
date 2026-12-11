@@ -48,7 +48,10 @@ def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puz
       puzzle_records: {slug,course,requires,title,icon,blurb,modes}
     Only published content should be passed in.
     """
-    subjects = [dict(BUILTIN_SUBJECT)] + [dict(s, source="imported") for s in subject_records]
+    imported = [dict(s, source="imported") for s in subject_records]
+    # an imported subject saved with order 0 asked to be shown first, above the built-in one
+    first = [s for s in imported if s.get("order") == 0]
+    subjects = first + [dict(BUILTIN_SUBJECT)] + [s for s in imported if s.get("order") != 0]
     known = {s["slug"] for s in subjects}
     courses = []
     for course in content.COURSES:
@@ -63,6 +66,8 @@ def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puz
             continue                                         # orphaned or clashing: ignore rather than crash
         courses.append({"slug": record["slug"], "title": record["title"], "icon": record["icon"], "blurb": record["blurb"],
                         "lessons": lessons_by_course.get(record["slug"], []), "subject": record["subject"], "source": "imported"})
+    position = {s["slug"]: i for i, s in enumerate(subjects)}
+    courses.sort(key=lambda c: position[c["subject"]])          # stable: keeps each subject's own course order
     # a course with no lessons can't be taken; hide it from learners (and its puzzles with it)
     courses = [c for c in courses if c["lessons"]]
     course_slugs = {c["slug"] for c in courses}
@@ -84,7 +89,7 @@ _loaded_at = 0.0
 def _load_from_db():
     from .models import CustomCourse, CustomLesson, CustomPuzzle, CustomSubject
 
-    subjects = list(CustomSubject.objects.filter(published=True).values("slug", "title", "icon", "blurb"))
+    subjects = list(CustomSubject.objects.filter(published=True).values("slug", "title", "icon", "blurb", "order"))
     visible_subjects = {s["slug"] for s in subjects} | {BUILTIN_SUBJECT["slug"]}
     courses = [c for c in CustomCourse.objects.filter(published=True).values("slug", "subject_slug", "title", "icon", "blurb")
                if c["subject_slug"] in visible_subjects]

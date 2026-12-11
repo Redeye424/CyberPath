@@ -368,6 +368,9 @@ SAMPLE_PATH = SAMPLES_DIR / "python_basics.json"
 
 # Ready-made packs shipped with the site. Only these fixed names can be installed from the button.
 STARTER_PACKS = [
+    {"key": "terminal_basics", "file": "terminal_basics.json", "title": "Terminal Basics (start here)",
+     "blurb": "For complete beginners: what a terminal is, files and folders, reading help, grep, pipes, hashes and base64. "
+              "1 course, 7 lessons, 4 puzzles."},
     {"key": "hardware_connectivity", "file": "hardware_connectivity.json", "title": "Hardware & Connectivity",
      "blurb": "Signals, serial, I2C, USB and packets, laptop screens (EDID, DDC/CI), and safely probing simulated devices. "
               "3 courses, 16 lessons, 9 puzzles."},
