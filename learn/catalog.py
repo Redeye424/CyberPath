@@ -40,7 +40,27 @@ def _imported_puzzle(record):
             "build": build, "source": "imported"}
 
 
-def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puzzle_records=()):
+def ordered(items, wanted, key="slug"):
+    """Stable re-order: items named in ``wanted`` come first in that order, the rest keep their place after them."""
+    rank = {slug: i for i, slug in enumerate(wanted)}
+    decorated = [(rank.get(item[key], len(rank) + i), item) for i, item in enumerate(items)]
+    return [item for _, item in sorted(decorated, key=lambda pair: pair[0])]
+
+
+def move(order, slug, direction):
+    """Return a copy of ``order`` with ``slug`` moved one step 'up' or 'down' (unchanged at the ends)."""
+    result = list(order)
+    if slug not in result or direction not in ("up", "down"):
+        return result
+    i = result.index(slug)
+    j = i - 1 if direction == "up" else i + 1
+    if 0 <= j < len(result):
+        result[i], result[j] = result[j], result[i]
+    return result
+
+
+def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puzzle_records=(),
+                   subject_order=(), course_order=()):
     """
     Pure function: plain dicts in, Snapshot out (so it can be tested without a database).
       subject_records: {slug,title,icon,blurb}   course_records: {slug,subject,title,icon,blurb}
@@ -52,6 +72,7 @@ def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puz
     # an imported subject saved with order 0 asked to be shown first, above the built-in one
     first = [s for s in imported if s.get("order") == 0]
     subjects = first + [dict(BUILTIN_SUBJECT)] + [s for s in imported if s.get("order") != 0]
+    subjects = ordered(subjects, subject_order)                 # a superuser's saved order wins
     known = {s["slug"] for s in subjects}
     courses = []
     for course in content.COURSES:
@@ -67,7 +88,9 @@ def build_snapshot(subject_records=(), course_records=(), lesson_records=(), puz
         courses.append({"slug": record["slug"], "title": record["title"], "icon": record["icon"], "blurb": record["blurb"],
                         "lessons": lessons_by_course.get(record["slug"], []), "subject": record["subject"], "source": "imported"})
     position = {s["slug"]: i for i, s in enumerate(subjects)}
-    courses.sort(key=lambda c: position[c["subject"]])          # stable: keeps each subject's own course order
+    course_rank = {slug: i for i, slug in enumerate(course_order)}
+    keyed = [(position[c["subject"]], course_rank.get(c["slug"], len(course_rank) + i), c) for i, c in enumerate(courses)]
+    courses = [c for _, _, c in sorted(keyed, key=lambda t: (t[0], t[1]))]   # subject first, then saved course order
     # a course with no lessons can't be taken; hide it from learners (and its puzzles with it)
     courses = [c for c in courses if c["lessons"]]
     course_slugs = {c["slug"] for c in courses}
@@ -102,7 +125,11 @@ def _load_from_db():
     pz = [dict(p, course=p.pop("course__slug")) for p in
           CustomPuzzle.objects.filter(published=True, course__slug__in=course_slugs)
           .values("slug", "course__slug", "requires", "title", "icon", "blurb", "modes")]
-    return build_snapshot(subjects, courses, lessons, pz)
+    from .models import OrderOverride
+    saved = list(OrderOverride.objects.order_by("position", "id").values_list("kind", "slug"))
+    return build_snapshot(subjects, courses, lessons, pz,
+                          subject_order=[slug for kind, slug in saved if kind == "subject"],
+                          course_order=[slug for kind, slug in saved if kind == "course"])
 
 
 def snapshot():

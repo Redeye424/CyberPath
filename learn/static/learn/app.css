@@ -234,3 +234,11 @@ input[type=file] { color: var(--muted); }
 .newbie ul { margin: 0.75rem 0 0; padding-left: 1.2rem; }
 .newbie li { margin: 0.35rem 0; }
 .newbie kbd { background: var(--line); border-radius: 6px; padding: 0 0.4rem; }
+
+/* reorder page */
+.order_group { margin-bottom: 1rem; }
+.order_row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; }
+.order_subject { border-bottom: 1px solid var(--line); margin-bottom: 0.25rem; }
+.order_list { list-style: none; margin: 0; padding: 0; }
+.order_buttons { display: flex; gap: 0.4rem; }
+.order_buttons button[disabled] { opacity: 0.35; cursor: not-allowed; }

@@ -445,6 +445,35 @@ class SubjectOrderTests(unittest.TestCase):
         data["subjects"][0]["first"] = "yes"
         self.assertFalse(check(data)[0]["subjects"][0]["first"])
 
+class ReorderTests(unittest.TestCase):
+    def test_move_swaps_one_step_and_stops_at_the_ends(self):
+        self.assertEqual(catalog.move(["a", "b", "c"], "b", "up"), ["b", "a", "c"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "b", "down"), ["a", "c", "b"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "a", "up"), ["a", "b", "c"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "c", "down"), ["a", "b", "c"])
+        self.assertEqual(catalog.move(["a", "b"], "zzz", "up"), ["a", "b"])
+        self.assertEqual(catalog.move(["a", "b"], "a", "sideways"), ["a", "b"])
+
+    def test_ordered_puts_listed_first_and_keeps_the_rest_in_place(self):
+        items = [{"slug": s} for s in "abcd"]
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, ["c", "a"])], ["c", "a", "b", "d"])
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, [])], list("abcd"))
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, ["gone", "d"])], ["d", "a", "b", "c"])
+
+    def test_saved_order_changes_subjects_and_courses(self):
+        subject = {"slug": "mine", "title": "M", "icon": "x", "blurb": "", "order": 1}
+        course = lambda slug: {"slug": slug, "subject": "mine", "title": slug, "icon": "x", "blurb": ""}
+        lesson = lambda c: {"course": c, "slug": "l", "title": "L", "summary": "", "blocks": [], "questions": []}
+        recs = ([subject], [course("one"), course("two")], [lesson("one"), lesson("two")], [])
+        default = catalog.build_snapshot(*recs)
+        self.assertEqual([s["slug"] for s in default.subjects], ["cyber-security", "mine"])
+        snap = catalog.build_snapshot(*recs, subject_order=["mine", "cyber-security"], course_order=["two", "one"])
+        self.assertEqual([s["slug"] for s in snap.subjects], ["mine", "cyber-security"])
+        self.assertEqual([c["slug"] for c in snap.courses][:2], ["two", "one"])
+        builtin = [c["slug"] for c in default.courses if c["subject"] == "cyber-security"]
+        flipped = catalog.build_snapshot(*recs, course_order=list(reversed(builtin)))
+        self.assertEqual([c["slug"] for c in flipped.courses if c["subject"] == "cyber-security"], list(reversed(builtin)))
+
 
 if __name__ == "__main__":
     unittest.main()

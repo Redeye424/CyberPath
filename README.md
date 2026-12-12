@@ -193,3 +193,7 @@ terminal, so an unsolvable puzzle fails the suite.
 
 Edit `learn/content.py`: add a `lesson(...)` to a course (or a new course to `COURSES`). The test-suite
 checks slugs are unique and every question's answers are valid. Option order is shuffled once at start-up.
+
+## Reordering courses
+
+Superusers: **Manage → Reorder courses** (`/manage/order/`). Use ↑/↓ to move a section, or a course within its section (built-in content too). "Reset to default order" clears it. New migration `0004_orderoverride` – run `python manage.py migrate`.
