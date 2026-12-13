@@ -8,7 +8,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -404,6 +404,11 @@ def manage_order(request):
     """Reorder sections and the courses inside them (built-in ones too). Each click moves one step."""
     if request.method == "POST":
         op = request.POST.get("op", "")
+        try:
+            OrderOverride.objects.exists()
+        except DatabaseError:
+            messages.error(request, "Run `python manage.py migrate` first (migration 0004_orderoverride), then try again.")
+            return redirect("manage_order")
         if op == "reset":
             OrderOverride.objects.all().delete()
             catalog.invalidate()
@@ -429,7 +434,12 @@ def manage_order(request):
                     [OrderOverride(kind=kind, slug=s, position=i) for i, s in enumerate(new_order)])
             catalog.invalidate()
         return redirect("manage_order")
-    return render(request, "manage_order.html", {"subjects": catalog.subjects()})
+    try:
+        saved_rows = OrderOverride.objects.count()
+        ready = True
+    except DatabaseError:
+        saved_rows, ready = 0, False
+    return render(request, "manage_order.html", {"subjects": catalog.subjects(), "ready": ready, "saved_rows": saved_rows})
 
 
 @superuser_required

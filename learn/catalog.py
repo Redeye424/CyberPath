@@ -110,6 +110,7 @@ _loaded_at = 0.0
 
 
 def _load_from_db():
+    from django.db import DatabaseError
     from .models import CustomCourse, CustomLesson, CustomPuzzle, CustomSubject
 
     subjects = list(CustomSubject.objects.filter(published=True).values("slug", "title", "icon", "blurb", "order"))
@@ -126,7 +127,10 @@ def _load_from_db():
           CustomPuzzle.objects.filter(published=True, course__slug__in=course_slugs)
           .values("slug", "course__slug", "requires", "title", "icon", "blurb", "modes")]
     from .models import OrderOverride
-    saved = list(OrderOverride.objects.order_by("position", "id").values_list("kind", "slug"))
+    try:
+        saved = list(OrderOverride.objects.order_by("position", "id").values_list("kind", "slug"))
+    except DatabaseError:       # migration 0004 not applied yet: show the default order instead of crashing
+        saved = []
     return build_snapshot(subjects, courses, lessons, pz,
                           subject_order=[slug for kind, slug in saved if kind == "subject"],
                           course_order=[slug for kind, slug in saved if kind == "course"])

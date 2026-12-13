@@ -27,7 +27,7 @@
       <a href="{% url 'puzzles' %}">Puzzles</a>
       <a href="{% url 'password_tool' %}">Password check</a>
       <a href="{% url 'connections' %}">Streak sharing</a>
-      {% if user.is_superuser %}<a href="{% url 'manage' %}">Manage</a>{% endif %}
+      {% if user.is_superuser %}<a href="{% url 'manage' %}">Manage</a><a href="{% url 'manage_order' %}">Reorder</a>{% endif %}
       <form method="post" action="{% url 'logout' %}" class="inline_form">{% csrf_token %}<button class="link_button" type="submit">Log out ({{ user.username }})</button></form>
     {% else %}
       <a href="{% url 'login' %}">Log in</a>

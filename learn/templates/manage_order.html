@@ -4,6 +4,7 @@
 {% block content %}
 <h1>Reorder courses</h1>
 <p class="muted">Use the arrows to move a section or a course up or down. Learners see the new order straight away. This works for built-in and imported content.</p>
+{% if not ready %}<div class="message warning">Reordering needs one database update: run <code>python manage.py migrate</code> (migration 0004_orderoverride), then reload this page.</div>{% endif %}
 <div class="toolbar">
   <a class="button ghost" href="{% url 'manage' %}">← Manage content</a>
   <form method="post" action="{% url 'manage_order' %}" data-confirm="Put everything back in the default order?">{% csrf_token %}
