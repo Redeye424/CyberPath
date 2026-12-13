@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}CyberPath{% endblock %} · CyberPath</title>
 <meta name="description" content="CyberPath: short lessons, quizzes and hands-on terminal puzzles for cyber security and hardware connectivity.">
 <meta name="theme-color" content="#131f24">
@@ -15,7 +15,7 @@
 <meta property="og:description" content="Short lessons, quizzes and hands-on terminal puzzles. One puzzle at a time.">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'learn/brand/banner.png' %}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{% static 'learn/app.css' %}">
+<link rel="stylesheet" href="{% static 'learn/app.css' %}?v=2">
 {% block head %}{% endblock %}
 </head>
 <body>

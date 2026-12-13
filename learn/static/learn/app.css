@@ -242,3 +242,67 @@ input[type=file] { color: var(--muted); }
 .order_list { list-style: none; margin: 0; padding: 0; }
 .order_buttons { display: flex; gap: 0.4rem; }
 .order_buttons button[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+/* ---- phones and small screens ---- */
+html { -webkit-text-size-adjust: 100%; }
+img, svg, video { max-width: 100%; height: auto; }
+.page, .card, .lesson_text { overflow-wrap: anywhere; }
+pre, .terminal { max-width: 100%; }
+
+@media (max-width: 700px) {
+  body { font-size: 15.5px; }
+  .topbar { padding: 10px 14px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  /* nav becomes one swipeable row instead of wrapping into a tall block */
+  .topbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+  .nav { min-width: 0; }
+  .nav { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a, .nav .link_button { white-space: nowrap; padding: 8px 12px; border-radius: 10px; background: var(--card); border: 2px solid var(--line); flex: none; }
+  .nav a.button { background: var(--blue); border-color: var(--blue); }
+  .nav .inline_form { flex: none; }
+  .page { padding: 12px 14px 40px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  h1 { font-size: 1.6rem; }
+  .hero { padding: 22px 0 14px; }
+  .hero .button { display: block; margin: 10px auto; max-width: 320px; }
+  .grid, .puzzle_grid { grid-template-columns: 1fr; gap: 12px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat strong { font-size: 1.3rem; }
+  .card { padding: 14px; }
+
+  /* bigger tap targets; 16px inputs stop iOS zooming in on focus */
+  .button { padding: 13px 20px; }
+  .button.small { padding: 10px 14px; }
+  .button.big { width: 100%; text-align: center; }
+  input[type=text], input[type=password], input[type=number], input[type=search], textarea, select { font-size: 16px; padding: 12px 14px; }
+  .option { padding: 14px 16px; }
+  .quiz_actions { flex-direction: column-reverse; }
+  .quiz_actions .button { width: 100%; text-align: center; }
+  .lesson_row:hover, .link_card:hover { transform: none; }
+  .lesson_badge { width: 36px; height: 36px; }
+
+  /* puzzles: keep the terminal on screen, let the answer row stack */
+  .terminal { font-size: .82rem; }
+  .term_out { height: 260px; padding: 10px 10px 4px; }
+  .term_line { padding: 6px 10px 10px; }
+  .term_line input { font-size: 16px; }
+  .answer_row { flex-direction: column; }
+  .answer_row .button { width: 100%; }
+  .mode_tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .mode_tab { text-align: center; padding: 10px 6px; }
+  .hint_head { flex-wrap: wrap; }
+
+  /* manage area */
+  .toolbar .button { flex: 1 1 calc(50% - 10px); text-align: center; }
+  .manage_head, .pack_row, .conn { flex-direction: column; align-items: stretch; }
+  .manage_table { font-size: .85rem; min-width: 480px; }
+  .row_actions { flex-wrap: wrap; }
+  .order_row { flex-wrap: wrap; }
+  .order_buttons .button { min-width: 48px; }
+  .format_sample { max-height: 360px; }
+  .footer { padding: 14px; }
+}
+
+@media (max-width: 340px) {
+  .stats { grid-template-columns: 1fr; }
+  .mode_tabs { grid-template-columns: 1fr; }
+}
