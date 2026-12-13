@@ -1,0 +1,825 @@
+{
+ "format": "cyberpath-bundle",
+ "version": 1,
+ "note": "Terminal Basics: 7 lessons on the lab terminal commands and 4 practice puzzles. Assumes you know nothing.",
+ "subjects": [
+  {
+   "slug": "terminal-basics",
+   "first": true,
+   "title": "Terminal Basics",
+   "icon": "⌨️",
+   "blurb": "Start here. Learn the typed commands every CyberPath puzzle uses, from zero.",
+   "courses": [
+    {
+     "slug": "terminal-basics",
+     "title": "Start here: the lab terminal",
+     "icon": "⌨️",
+     "blurb": "Never used a terminal? Seven short lessons and four puzzles teach every command you need. No experience needed.",
+     "lessons": [
+      {
+       "slug": "what-is-a-terminal",
+       "title": "What is a terminal?",
+       "summary": "Control a computer by typing, and read what the prompt is telling you.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A terminal is a window where you control a computer by typing instructions, called commands, instead of clicking. You type a command, press Enter, and the computer prints its answer."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ whoami\nagent"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "agent is the user you are logged in as.",
+          "lab is the name of the computer.",
+          "~ is a short way of writing your home folder, where you start.",
+          "$ means the computer is ready for your next command."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "The terminals in CyberPath are pretend computers. Nothing you type can touch a real system, so you cannot break anything. A mistake just prints an error message."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "help lists the commands you can use.",
+          "hint reveals a hint (it costs a little XP).",
+          "submit followed by your answer checks it.",
+          "clear wipes the screen."
+         ]
+        },
+        {
+         "type": "tip",
+         "text": "Spelling and spaces matter. 'cd ..' works but 'cd..' (no space) does not: the command and what it acts on must be separated by a space."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What happens when you type a command and press Enter?",
+         "options": [
+          "Nothing until you press Enter twice",
+          "The computer runs it and prints the result",
+          "The page reloads",
+          "The command is saved for later"
+         ],
+         "correct": 1,
+         "explanation": "Each command runs when you press Enter, and its output is printed below it."
+        },
+        {
+         "type": "single",
+         "prompt": "In the prompt agent@lab:~$, what does the ~ mean?",
+         "options": [
+          "Your home folder",
+          "The computer is broken",
+          "A hidden file",
+          "The command you typed"
+         ],
+         "correct": 0,
+         "explanation": "~ is a shortcut for your home folder, where every lab starts."
+        },
+        {
+         "type": "single",
+         "prompt": "Why does 'cd..' (with no space) fail?",
+         "options": [
+          "The command and what it acts on need a space between them",
+          "cd is not a real command",
+          "You need capital letters",
+          "Only admins can use cd"
+         ],
+         "correct": 0,
+         "explanation": "The terminal reads the first word as the command, so cd.. is treated as one unknown word."
+        }
+       ]
+      },
+      {
+       "slug": "files-and-folders",
+       "title": "Files and folders",
+       "summary": "Look around, open files, and find hidden ones.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A computer stores things in files, and files live in folders. In a terminal you move between folders and open files with a few short commands."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "pwd prints where you are right now.",
+          "ls lists what is in the folder you are in.",
+          "cd reports moves into a folder called reports.",
+          "cd .. moves back up one folder.",
+          "cat notes.txt prints what is inside the file notes.txt."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ ls\nREADME.txt  reports/\nagent@lab:~$ cd reports\nagent@lab:~/reports$ ls\nnotes.txt\nagent@lab:~/reports$ cat notes.txt\nHello!"
+        },
+        {
+         "type": "p",
+         "text": "A name ending in / is a folder. A name starting with a dot, like .secret, is a hidden file. Plain ls does not show hidden files on purpose, but the -a option does. An option is an extra word starting with a dash that changes how a command behaves."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ ls\nREADME.txt\nagent@lab:~$ ls -a\n.secret  README.txt"
+        },
+        {
+         "type": "tip",
+         "text": "You can also name a folder without going into it: 'ls -a reports' shows everything in reports, hidden files included. Hidden does not mean secure; it only means tucked out of the way."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Which command lists the files in the folder you are in?",
+         "options": [
+          "cat",
+          "ls",
+          "cd",
+          "pwd"
+         ],
+         "correct": 1,
+         "explanation": "ls lists. cat prints a file, cd moves, pwd shows where you are."
+        },
+        {
+         "type": "single",
+         "prompt": "A file called .notes does not show up in ls. How do you see it?",
+         "options": [
+          "ls -a",
+          "cat .",
+          "cd .notes",
+          "ls -x"
+         ],
+         "correct": 0,
+         "explanation": "Names starting with a dot are hidden, and the -a option tells ls to show everything."
+        },
+        {
+         "type": "single",
+         "prompt": "You are in ~/reports. Which command takes you back up to your home folder?",
+         "options": [
+          "cd reports",
+          "ls ..",
+          "cat ..",
+          "cd .."
+         ],
+         "correct": 3,
+         "explanation": "cd .. means go up one folder."
+        }
+       ]
+      },
+      {
+       "slug": "help-and-placeholders",
+       "title": "Reading help and placeholders",
+       "summary": "Understand usage text, so you know exactly what to type.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "Most commands act on something, called an argument. In 'cat notes.txt' the command is cat and the argument is notes.txt."
+        },
+        {
+         "type": "p",
+         "text": "When help shows how to use a command, it uses symbols that you do not type:"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "<file> or <list> is a placeholder: replace it with a real name and leave out the < >.",
+          "[ ] square brackets mean the part is optional.",
+          "A word starting with a dash, like -a or -c, is an option."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "help shows:   sha256sum [-c list] [files]\nyou type:     sha256sum -c mylist.txt\n\nhelp shows:   cat <file>\nyou type:     cat notes.txt      (not: cat <notes.txt>)"
+        },
+        {
+         "type": "p",
+         "text": "Two more small commands are handy. echo prints whatever you give it, and help followed by a command name gives details on just that command."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ echo hello\nhello\nagent@lab:~$ help grep"
+        },
+        {
+         "type": "warn",
+         "text": "If a command is 'not found', check the spelling and the spaces first. Nothing is broken."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "help shows 'cat <file>'. What do you type to read notes.txt?",
+         "options": [
+          "cat notes.txt",
+          "cat <notes.txt>",
+          "cat <file>",
+          "cat file notes.txt"
+         ],
+         "correct": 0,
+         "explanation": "Swap the placeholder for the real name and leave out the < >."
+        },
+        {
+         "type": "single",
+         "prompt": "What do square brackets [ ] around part of a usage line mean?",
+         "options": [
+          "That part is optional",
+          "You must type the brackets",
+          "That part is secret",
+          "The command is dangerous"
+         ],
+         "correct": 0,
+         "explanation": "Anything in [ ] can be left out."
+        },
+        {
+         "type": "single",
+         "prompt": "How do you get details about one command, such as grep?",
+         "options": [
+          "Type grep help",
+          "Type help grep",
+          "Type ask grep",
+          "Reload the page"
+         ],
+         "correct": 1,
+         "explanation": "help followed by the command name shows its usage."
+        }
+       ]
+      },
+      {
+       "slug": "reading-files",
+       "title": "Reading files: cat, head, tail, wc",
+       "summary": "Open whole files, peek at the start or end, and count.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "Files can be long. These commands let you look at just what you need."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "cat file prints the whole file.",
+          "head file prints the first 10 lines. head -n 3 file prints the first 3.",
+          "tail file prints the last 10 lines. tail -n 3 file prints the last 3.",
+          "wc -l file counts lines. wc -w counts words. wc -c counts characters."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ head -n 2 log.txt\nstart\nlogin ok\nagent@lab:~$ wc -l log.txt\n8 log.txt"
+        },
+        {
+         "type": "p",
+         "text": "Logs are written from top to bottom, so the newest events are at the bottom. That is why tail is the usual way to see what just happened."
+        },
+        {
+         "type": "tip",
+         "text": "You can name more than one file: cat a.txt b.txt prints both, one after the other."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Which command shows the last few lines of a file?",
+         "options": [
+          "tail",
+          "head",
+          "wc",
+          "echo"
+         ],
+         "correct": 0,
+         "explanation": "tail shows the end of a file, head shows the start."
+        },
+        {
+         "type": "single",
+         "prompt": "Which command counts the lines in a file?",
+         "options": [
+          "wc -l",
+          "wc -w",
+          "head -n",
+          "cat -l"
+         ],
+         "correct": 0,
+         "explanation": "wc -l counts lines. wc -w counts words."
+        },
+        {
+         "type": "single",
+         "prompt": "What does 'head -n 3 log.txt' print?",
+         "options": [
+          "The last 3 lines",
+          "The first 3 lines of log.txt",
+          "3 copies of the file",
+          "The 3rd word"
+         ],
+         "correct": 1,
+         "explanation": "head shows lines from the start of a file, and -n says how many."
+        }
+       ]
+      },
+      {
+       "slug": "searching-with-grep",
+       "title": "Searching with grep",
+       "summary": "Find the lines you care about in a big file.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "grep prints only the lines that contain a word you give it. It is the quickest way to find something in a long file."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ grep error server.log\n12:04 error disk full\n12:09 error timeout"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "grep -i word file ignores upper and lower case.",
+          "grep -c word file prints how many lines match instead of the lines.",
+          "grep -n word file shows line numbers.",
+          "grep -v word file shows the lines that do NOT contain the word.",
+          "grep -r word . searches every file in every folder below this one (the dot means 'here')."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "If the thing you search for has a space in it, put it in quotes so it stays together: grep 'login failed' auth.log."
+        },
+        {
+         "type": "tip",
+         "text": "Counting matches is a very common question: 'how many failed logins?' is just grep -c."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Which grep option prints only how many lines match?",
+         "options": [
+          "-v",
+          "-c",
+          "-n",
+          "-r"
+         ],
+         "correct": 1,
+         "explanation": "-c is for count."
+        },
+        {
+         "type": "single",
+         "prompt": "Which option ignores upper and lower case?",
+         "options": [
+          "-c",
+          "-r",
+          "-n",
+          "-i"
+         ],
+         "correct": 3,
+         "explanation": "-i means case-insensitive."
+        },
+        {
+         "type": "single",
+         "prompt": "How do you search for the two words login failed together?",
+         "options": [
+          "grep login failed file",
+          "grep login,failed file",
+          "grep 'login failed' file",
+          "grep -r login failed"
+         ],
+         "correct": 2,
+         "explanation": "Quotes keep the two words together as one thing to search for."
+        }
+       ]
+      },
+      {
+       "slug": "pipes-sort-uniq-cut",
+       "title": "Chaining commands: pipes, sort, uniq, cut",
+       "summary": "Join small commands together to answer bigger questions.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A pipe, written |, passes the output of one command into the next. You build answers out of small steps."
+        },
+        {
+         "type": "code",
+         "text": "cat server.log | grep error | wc -l"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "cat server.log prints the file.",
+          "grep error keeps only lines with the word error.",
+          "wc -l counts the lines left."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "Three more tools make pipes powerful:"
+        },
+        {
+         "type": "ul",
+         "items": [
+          "sort puts lines in order (sort -n for numbers, sort -r for reverse).",
+          "uniq -c collapses repeated neighbouring lines and counts them, so you sort first.",
+          "cut -d, -f2 keeps just the 2nd field of each line, where fields are separated by the character after -d."
+         ]
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ cut -d, -f2 visits.csv | sort | uniq -c | sort -r -n | head -n 1\n      9 /pricing"
+        },
+        {
+         "type": "p",
+         "text": "Read that last line from left to right: take column 2, put equal pages next to each other, count them, put the biggest count first, show only the top line."
+        },
+        {
+         "type": "tip",
+         "text": "Build a pipe one step at a time. Run the first command alone, check it, then add the next."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "What does | do between two commands?",
+         "options": [
+          "Runs the first twice",
+          "Sends the output of the first into the second",
+          "Deletes the first command's output",
+          "Waits one second"
+         ],
+         "correct": 1,
+         "explanation": "A pipe feeds one command's output into the next."
+        },
+        {
+         "type": "single",
+         "prompt": "Why do you usually run sort before uniq -c?",
+         "options": [
+          "sort makes uniq faster",
+          "uniq only counts lines that are next to each other",
+          "uniq cannot read files",
+          "sort removes duplicates"
+         ],
+         "correct": 1,
+         "explanation": "Sorting puts equal lines side by side so uniq can count them."
+        },
+        {
+         "type": "single",
+         "prompt": "What does cut -d, -f2 do?",
+         "options": [
+          "Cuts the file in two",
+          "Deletes the 2nd line",
+          "Counts commas",
+          "Keeps the 2nd comma-separated field of each line"
+         ],
+         "correct": 3,
+         "explanation": "-d sets the separator and -f chooses the field."
+        }
+       ]
+      },
+      {
+       "slug": "hashes-and-encodings",
+       "title": "Checking and decoding: sha256sum, md5sum, base64",
+       "summary": "Fingerprint files to compare them, and read encoded text.",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "A hash is a short fingerprint of a file's contents. If even one letter changes, the fingerprint changes completely. That makes hashes ideal for checking whether two files are identical."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ md5sum a.txt b.txt\n5d41402abc4b2a76b9719d911017c592  a.txt\n5d41402abc4b2a76b9719d911017c592  b.txt"
+        },
+        {
+         "type": "p",
+         "text": "Those two lines show the same fingerprint, so a.txt and b.txt hold exactly the same content. sha256sum does the same job with a stronger, longer fingerprint."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "md5sum file and sha256sum file print the fingerprint of a file.",
+          "sha256sum -c list reads a list of 'fingerprint  file name' lines and prints OK or FAILED for each one."
+         ]
+        },
+        {
+         "type": "p",
+         "text": "base64 is not secret code or encryption. It is just a way to write any text using plain letters and numbers. Anyone can undo it: base64 -d file decodes a file written that way."
+        },
+        {
+         "type": "code",
+         "text": "agent@lab:~$ echo aGVsbG8= | base64 -d\nhello"
+        },
+        {
+         "type": "tip",
+         "text": "Encoded text often ends with = signs. That is a clue that it may be base64."
+        }
+       ],
+       "questions": [
+        {
+         "type": "single",
+         "prompt": "Two files print the same md5sum. What does that tell you?",
+         "options": [
+          "They have the same name",
+          "They were made on the same day",
+          "They have identical contents",
+          "They are encrypted"
+         ],
+         "correct": 2,
+         "explanation": "Same content gives the same fingerprint; any change gives a different one."
+        },
+        {
+         "type": "single",
+         "prompt": "What does sha256sum -c list do?",
+         "options": [
+          "Re-checks each file against the fingerprints in the list",
+          "Encrypts the list",
+          "Deletes failed files",
+          "Creates a new list"
+         ],
+         "correct": 0,
+         "explanation": "It prints OK when a file still matches and FAILED when it changed."
+        },
+        {
+         "type": "single",
+         "prompt": "Is base64 a way to keep a message secret?",
+         "options": [
+          "Yes, it is strong encryption",
+          "Yes, if the text ends with =",
+          "Only on weekends",
+          "No. Anyone can decode it"
+         ],
+         "correct": 3,
+         "explanation": "Base64 is an encoding for convenience, not security."
+        }
+       ]
+      }
+     ],
+     "puzzles": [
+      {
+       "slug": "treasure-hunt",
+       "title": "Treasure hunt",
+       "icon": "🧭",
+       "blurb": "Your first puzzle: look around, open files and find a hidden one.",
+       "requires": "files-and-folders",
+       "modes": {
+        "easy": {
+         "story": "Someone left a secret word in one of the files in your home folder.",
+         "goal": "Find the secret word and submit it.",
+         "files": {
+          "notes.txt": "Nothing to see here.\n",
+          "secret.txt": "The secret word is: lantern\n",
+          "shopping.txt": "milk\neggs\nbread\n"
+         },
+         "answers": [
+          "lantern"
+         ],
+         "hints": [
+          "Start with ls to see the files here.",
+          "One file is called secret.txt. Open it with: cat secret.txt",
+          "The word comes after 'The secret word is:'."
+         ],
+         "solution": [
+          "ls",
+          "cat secret.txt"
+         ]
+        },
+        "normal": {
+         "story": "Someone hid a secret word in a file. A file whose name starts with a dot does not show up in a plain ls.",
+         "goal": "Find the hidden file, read it, and submit the secret word.",
+         "files": {
+          "notes.txt": "Nothing to see here.\n",
+          ".secret": "The secret word is: orchid\n",
+          "photos/holiday.txt": "Sunny, 24 degrees.\n"
+         },
+         "answers": [
+          "orchid"
+         ],
+         "hints": [
+          "Plain ls hides files whose names start with a dot. Try ls -a to show everything.",
+          "You should now see a file called .secret. Open it with: cat .secret",
+          "The word comes after 'The secret word is:'."
+         ],
+         "solution": [
+          "ls -a",
+          "cat .secret"
+         ]
+        },
+        "hard": {
+         "story": "The secret word is written in one of many files spread over several folders. Opening every file by hand would take ages, so let the terminal search for you.",
+         "goal": "Find the line that says 'The secret word is:' and submit the word after it.",
+         "files": {
+          "projects/alpha/notes.txt": "Meeting at 3pm. Remember the harbor.\n",
+          "projects/beta/notes.txt": "Meeting at 3pm. Remember the meadow.\n",
+          "documents/school/notes.txt": "Meeting at 3pm. Remember the harbor.\n",
+          "documents/work/notes.txt": "Meeting at 3pm. Remember the meadow.\n",
+          "documents/work/todo.txt": "Buy stamps.\nThe secret word is: falcon\nCall Sam.\n"
+         },
+         "answers": [
+          "falcon"
+         ],
+         "hints": [
+          "grep searches inside files for a word. With -r it searches every file in every folder below.",
+          "Try: grep -r 'secret word' .   (the dot at the end means 'start from this folder')",
+          "The answer is the word after 'The secret word is:' in the line it prints."
+         ],
+         "solution": [
+          "grep -r 'secret word' ."
+         ]
+        }
+       }
+      },
+      {
+       "slug": "error-counter",
+       "title": "Error counter",
+       "icon": "🔢",
+       "blurb": "Use grep to count what matters in a log.",
+       "requires": "searching-with-grep",
+       "modes": {
+        "easy": {
+         "story": "A server wrote a log file of everything that happened this morning. Lines that start with ERROR (after the time) are problems.",
+         "goal": "How many lines in server.log contain the word ERROR? Submit the number.",
+         "files": {
+          "server.log": "08:00 INFO job 1 finished\n08:07 INFO job 0 finished\n08:14 INFO job 6 finished\n08:21 INFO job 7 finished\n09:28 ERROR disk 81% full\n09:35 ERROR disk 83% full\n09:42 INFO job 3 finished\n09:49 ERROR disk 80% full\n10:56 INFO job 8 finished\n10:03 ERROR disk 84% full\n10:10 INFO job 5 finished\n10:17 ERROR disk 82% full\n11:24 INFO job 4 finished\n11:31 INFO job 2 finished\n"
+         },
+         "answers": [
+          "5"
+         ],
+         "hints": [
+          "grep prints matching lines. Adding -c prints how many lines matched instead.",
+          "Try: grep -c ERROR server.log"
+         ],
+         "solution": [
+          "grep -c ERROR server.log"
+         ]
+        },
+        "normal": {
+         "story": "This log is written by hand-built software, so the same message is spelled with different upper and lower case letters: 'login failed', 'Login failed' and so on.",
+         "goal": "How many lines are failed logins, however they are capitalised? Submit the number.",
+         "files": {
+          "auth.log": "login failed for user5\nlogin ok for sam\nlogout for sam\nLogin OK for ruth\nlogin ok for sam\nsession expired\nLogin OK for ruth\nLogin failed for user1\nLOGIN FAILED for user2\npassword changed for ruth\nlogout for sam\nlogin failed for user0\nLogin Failed for user4\nlogin FAILED for user6\nlogin ok for zed\nlogin failed for user3\n"
+         },
+         "answers": [
+          "7"
+         ],
+         "hints": [
+          "grep -i ignores upper and lower case.",
+          "Combine it with -c to count: grep -i -c 'login failed' auth.log",
+          "Put the two words in quotes so they stay together."
+         ],
+         "solution": [
+          "grep -i -c 'login failed' auth.log"
+         ]
+        },
+        "hard": {
+         "story": "Failed logins came from several internet addresses. Some addresses tried many times. To judge how widespread the attack is, you need to know how many DIFFERENT addresses were involved.",
+         "goal": "How many different IP addresses have a FAILED login in auth.log? Submit the number.",
+         "files": {
+          "auth.log": "09:00 FAILED login for sam from 203.0.113.5\n09:11 OK login for kim from 10.0.0.3\n09:22 FAILED login for ruth from 198.51.100.7\n09:33 OK login for ruth from 10.0.0.5\n09:44 FAILED login for sam from 203.0.113.5\n09:55 OK login for sam from 10.0.0.7\n10:06 FAILED login for zed from 192.0.2.44\n10:17 OK login for ruth from 10.0.0.9\n10:28 FAILED login for ruth from 198.51.100.7\n10:39 OK login for ruth from 10.0.0.11\n10:50 FAILED login for sam from 203.0.113.5\n10:01 OK login for ruth from 10.0.0.13\n11:12 FAILED login for kim from 192.0.2.99\n11:23 OK login for ruth from 10.0.0.15\n"
+         },
+         "answers": [
+          "4"
+         ],
+         "hints": [
+          "Step 1: keep only FAILED lines with grep. Step 2: cut out the address (field 7, with a space as the separator).",
+          "Then sort -u keeps each address once, and wc -l counts them.",
+          "grep FAILED auth.log | cut -d' ' -f7 | sort -u | wc -l"
+         ],
+         "solution": [
+          "grep FAILED auth.log | cut -d' ' -f7 | sort -u | wc -l"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "busiest-page",
+       "title": "Busiest page",
+       "icon": "📈",
+       "blurb": "Chain commands to rank website pages.",
+       "requires": "pipes-sort-uniq-cut",
+       "modes": {
+        "easy": {
+         "story": "pages.txt has one line for every page view on a small website.",
+         "goal": "Which page was viewed the most? Submit it.",
+         "files": {
+          "pages.txt": "/about\n/blog\n/blog\n/home\n/home\n/pricing\n/pricing\n/pricing\n/pricing\n/pricing\n/blog\n/about\n/pricing\n/blog\n/pricing\n/home\n"
+         },
+         "answers": [
+          "/pricing",
+          "pricing"
+         ],
+         "hints": [
+          "uniq -c counts repeats, but only for lines next to each other, so sort first.",
+          "Try: sort pages.txt | uniq -c",
+          "Add | sort -r -n | head -n 1 to put the biggest count first and show only the top line."
+         ],
+         "solution": [
+          "sort pages.txt | uniq -c | sort -r -n | head -n 1"
+         ]
+        },
+        "normal": {
+         "story": "visits.csv lists who visited and which page, as 'address,page' lines. The first line is a heading.",
+         "goal": "Which page was visited the most? Submit it.",
+         "files": {
+          "visits.csv": "ip,page\n10.0.0.3,/login\n10.0.0.3,/status\n10.0.0.4,/login\n10.0.0.1,/login\n10.0.0.5,/pricing\n10.0.0.6,/docs\n10.0.0.7,/pricing\n10.0.0.9,/status\n10.0.0.3,/docs\n10.0.0.7,/docs\n10.0.0.8,/docs\n10.0.0.1,/status\n10.0.0.8,/status\n10.0.0.5,/docs\n10.0.0.4,/docs\n10.0.0.2,/status\n10.0.0.2,/login\n10.0.0.2,/docs\n10.0.0.6,/pricing\n10.0.0.1,/docs\n10.0.0.9,/login\n10.0.0.4,/status\n"
+         },
+         "answers": [
+          "/docs",
+          "docs"
+         ],
+         "hints": [
+          "cut -d, -f2 keeps just the page column. The heading 'page' is counted once; ignore it.",
+          "Try: cut -d, -f2 visits.csv | sort | uniq -c",
+          "Add | sort -r -n | head -n 2 and read the top of the list."
+         ],
+         "solution": [
+          "cut -d, -f2 visits.csv | sort | uniq -c | sort -r -n | head -n 2"
+         ]
+        },
+        "hard": {
+         "story": "access.log lists 'address page status'. A status of 200 means the page loaded fine; 404 means 'not found'. Someone kept guessing an admin page that does not exist, which adds noise.",
+         "goal": "Which page was loaded successfully (status 200) the most? Submit it.",
+         "files": {
+          "access.log": "10.0.0.1 /admin 404\n10.0.0.2 /blog 200\n10.0.0.3 /admin 404\n10.0.0.4 /admin 404\n10.0.0.5 /admin 404\n10.0.0.6 /admin 404\n10.0.0.7 /shop 200\n10.0.0.1 /shop 200\n10.0.0.2 /shop 200\n10.0.0.3 /old 301\n10.0.0.4 /home 200\n10.0.0.5 /shop 200\n10.0.0.6 /old 301\n10.0.0.7 /home 200\n10.0.0.1 /blog 200\n10.0.0.2 /admin 404\n10.0.0.3 /shop 200\n10.0.0.4 /admin 404\n10.0.0.5 /blog 200\n10.0.0.6 /admin 404\n10.0.0.7 /blog 200\n10.0.0.1 /home 200\n10.0.0.2 /admin 404\n10.0.0.3 /shop 200\n"
+         },
+         "answers": [
+          "/shop",
+          "shop"
+         ],
+         "hints": [
+          "Keep only the successful lines first: grep ' 200' access.log",
+          "Then cut the page out (field 2, space as separator), sort, count and rank.",
+          "grep ' 200' access.log | cut -d' ' -f2 | sort | uniq -c | sort -r -n | head -n 1"
+         ],
+         "solution": [
+          "grep ' 200' access.log | cut -d' ' -f2 | sort | uniq -c | sort -r -n | head -n 1"
+         ]
+        }
+       }
+      },
+      {
+       "slug": "decode-and-verify",
+       "title": "Decode and verify",
+       "icon": "🔏",
+       "blurb": "Decode hidden messages and match file fingerprints.",
+       "requires": "hashes-and-encodings",
+       "modes": {
+        "easy": {
+         "story": "A friend sent you a message, but it looks like gibberish. It is written in base64.",
+         "goal": "Decode message.b64. What is the password it mentions? Submit the password.",
+         "files": {
+          "message.b64": "VGhlIHBhc3N3b3JkIHRvIHRoZSBzaGVkIGlzOiBwZWxpY2Fu\n"
+         },
+         "answers": [
+          "pelican"
+         ],
+         "hints": [
+          "base64 -d decodes a file written in base64.",
+          "Try: base64 -d message.b64"
+         ],
+         "solution": [
+          "base64 -d message.b64"
+         ]
+        },
+        "normal": {
+         "story": "Three copies of an invoice exist. Only one is exactly the original. The fingerprint (MD5) of the original is written in original.md5.",
+         "goal": "Which copy has exactly the same fingerprint as the original? Submit its file name.",
+         "files": {
+          "copy1.txt": "Invoice total: 1200\nPaid by: Sam\n",
+          "copy2.txt": "Invoice total: 1200\nPaid by: Sam \n",
+          "copy3.txt": "Invoice total: 1250\nPaid by: Sam\n",
+          "original.md5": "6d22543fa6a7b6b8803871796cf40203\n"
+         },
+         "answers": [
+          "copy1.txt"
+         ],
+         "hints": [
+          "md5sum prints the fingerprint of each file you name.",
+          "Try: md5sum copy1.txt copy2.txt copy3.txt   then   cat original.md5",
+          "Find the copy whose long fingerprint is identical to the one in original.md5. Even one extra space changes it."
+         ],
+         "solution": [
+          "cat original.md5",
+          "md5sum copy1.txt copy2.txt copy3.txt"
+         ]
+        },
+        "hard": {
+         "story": "This note was encoded with base64, and then the result was encoded with base64 again.",
+         "goal": "Decode it fully. What is the meeting code word? Submit it.",
+         "files": {
+          "note.b64": "VFdWbGRHbHVaeUJqYjJSbElIZHZjbVE2SUc1cFoyaDBhVzVuWVd4bA==\n"
+         },
+         "answers": [
+          "nightingale"
+         ],
+         "hints": [
+          "Decode once and look at the result. Does it still look like base64?",
+          "Decode a second time. You can chain it: base64 -d note.b64 | base64 -d"
+         ],
+         "solution": [
+          "base64 -d note.b64 | base64 -d"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

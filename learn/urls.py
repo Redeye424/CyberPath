@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/puzzle/submit/", views.api_puzzle_submit, name="api_puzzle_submit"),
     path("manage/", views.manage_home, name="manage"),
     path("manage/import/", views.manage_import, name="manage_import"),
+    path("manage/order/", views.manage_order, name="manage_order"),
     path("manage/install-pack/", views.manage_install_pack, name="manage_install_pack"),
     path("manage/format/", views.manage_format, name="manage_format"),
     path("manage/example/", views.manage_example, name="manage_example"),

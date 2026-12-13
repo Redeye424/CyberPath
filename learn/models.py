@@ -158,3 +158,19 @@ class CustomPuzzle(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class OrderOverride(models.Model):
+    """A superuser's chosen position for a subject or a course (built-in ones included)."""
+
+    KINDS = [("subject", "Subject"), ("course", "Course")]
+    kind = models.CharField(max_length=10, choices=KINDS)
+    slug = models.SlugField(max_length=50)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = [("kind", "slug")]
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return "%s %s #%d" % (self.kind, self.slug, self.position)

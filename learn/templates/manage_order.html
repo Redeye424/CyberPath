@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reorder courses{% endblock %}
+{% block content %}
+<h1>Reorder courses</h1>
+<p class="muted">Use the arrows to move a section or a course up or down. Learners see the new order straight away. This works for built-in and imported content.</p>
+<div class="toolbar">
+  <a class="button ghost" href="{% url 'manage' %}">← Manage content</a>
+  <form method="post" action="{% url 'manage_order' %}" data-confirm="Put everything back in the default order?">{% csrf_token %}
+    <input type="hidden" name="op" value="reset"><button class="button ghost" type="submit">Reset to default order</button></form>
+</div>
+
+{% for subject in subjects %}
+  <section class="card order_group">
+    <div class="order_row order_subject">
+      <div><strong>{{ subject.icon }} {{ subject.title }}</strong> <span class="muted small">section {{ forloop.counter }} of {{ subjects|length }}</span></div>
+      <form method="post" action="{% url 'manage_order' %}" class="order_buttons">{% csrf_token %}
+        <input type="hidden" name="kind" value="subject"><input type="hidden" name="slug" value="{{ subject.slug }}">
+        <button class="button small ghost" type="submit" name="direction" value="up" aria-label="Move section {{ subject.title }} up"{% if forloop.first %} disabled{% endif %}>↑</button>
+        <button class="button small ghost" type="submit" name="direction" value="down" aria-label="Move section {{ subject.title }} down"{% if forloop.last %} disabled{% endif %}>↓</button>
+      </form>
+    </div>
+    <ol class="order_list">
+      {% for course in subject.courses %}
+        <li class="order_row">
+          <div>{{ course.icon }} {{ course.title }} <span class="muted small">· {{ course.lessons|length }} lesson{{ course.lessons|length|pluralize }}</span></div>
+          <form method="post" action="{% url 'manage_order' %}" class="order_buttons">{% csrf_token %}
+            <input type="hidden" name="kind" value="course"><input type="hidden" name="slug" value="{{ course.slug }}">
+            <button class="button small ghost" type="submit" name="direction" value="up" aria-label="Move {{ course.title }} up"{% if forloop.first %} disabled{% endif %}>↑</button>
+            <button class="button small ghost" type="submit" name="direction" value="down" aria-label="Move {{ course.title }} down"{% if forloop.last %} disabled{% endif %}>↓</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% empty %}
+  <p class="muted">There are no courses yet.</p>
+{% endfor %}
+{% endblock %}

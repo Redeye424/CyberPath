@@ -64,7 +64,7 @@ def _readme(title, story, goal):
 
 
 # ---------------------------------------------------------------------------
-# 1. Tamper check  (foundations)
+# 1. Tamper check  (crypto)
 # ---------------------------------------------------------------------------
 
 def build_tamper(mode):
@@ -111,8 +111,8 @@ def build_tamper(mode):
         "answers": [bad, posixpath.basename(bad)],
         "solution": (["ls"] if mode == "easy" else ["ls -a backup"]) + ["sha256sum -c " + check],
         "hints": [
-            "Use ls (and ls -a for hidden files) to find the list of known-good hashes.",
-            "sha256sum -c <list> re-hashes every file in the list and prints OK or FAILED.",
+            "The list of known-good hashes is a hidden file (its name starts with a dot). Use ls -a on the folder that holds the backup to see it.",
+            "Replace <list> with the real file name (do not type the < >): sha256sum -c backup/NAME. It re-hashes every file in that list and prints OK or FAILED.",
             ("Look for the FAILED line. In hard mode two files fail: read changelog.txt to see which "
              "one was approved." if mode == "hard" else "The file name on the FAILED line is the answer."),
         ],
@@ -599,7 +599,7 @@ def build_cipher(mode):
 # ---------------------------------------------------------------------------
 
 PUZZLES = [
-    {"slug": "tamper-check", "course": "foundations", "requires": "what-is-cybersecurity", "icon": "🧾",
+    {"slug": "tamper-check", "course": "crypto", "requires": "hashing-and-integrity", "icon": "🧾",
      "title": "Tamper check", "blurb": "Spot the report that was edited after the backup, using hashes.", "build": build_tamper},
     {"slug": "least-privilege", "course": "foundations", "requires": "defence-in-depth", "icon": "🗝️",
      "title": "Least privilege", "blurb": "Find the admin account that shouldn't exist.", "build": build_privilege},

@@ -14,6 +14,17 @@
   <p class="small muted">Simulation only. Nothing you type here touches a real system. Type <code>help</code> to see your tools. Worth <strong id="xpNow">{{ data.xpNow }}</strong> XP{% if solved %} (already solved){% endif %}.</p>
 </section>
 
+<details class="card newbie">
+  <summary><strong>New to the terminal? Read this first</strong></summary>
+  <ul>
+    <li>Click in the black box, type a command, and press <kbd>Enter</kbd>. Start with <code>ls</code> (lists files) and <code>cat README.txt</code> (reads a file).</li>
+    <li>In help text, <code>&lt;file&gt;</code> or <code>&lt;list&gt;</code> means "put a real name here". Don't type the &lt; &gt; symbols. <code>[ ]</code> means optional.</li>
+    <li>Names starting with a dot are hidden. <code>ls -a</code> shows them.</li>
+    <li>Stuck? Type <code>help</code>, or use the Hints box. When you find the answer, type it in the Your answer box.</li>
+    <li>Never used a terminal at all? The lessons in <a href="{% url 'course' 'terminal-basics' %}">Start here: the lab terminal</a> take about five minutes.</li>
+  </ul>
+</details>
+
 <section class="terminal" id="terminal" aria-label="Simulated terminal">
   <div id="termOut" class="term_out" role="log" aria-live="polite"></div>
   <form id="termForm" class="term_line" autocomplete="off">

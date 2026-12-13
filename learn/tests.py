@@ -304,5 +304,43 @@ class SendProgressTests(unittest.TestCase):
         self.assertEqual(_MockStreak.seen[0][2], "streak.test:%d" % self.port)   # real Host header kept
 
 
+class OutboundProxyTests(unittest.TestCase):
+    """Hosts like PythonAnywhere free accounts only allow internet access through a proxy."""
+
+    def test_proxy_is_read_from_the_environment(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"https_proxy": "http://proxy.server:3128"}, clear=False):
+            self.assertEqual(sharing.outbound_proxy(), ("proxy.server", 3128))
+        with mock.patch.dict(os.environ, {"https_proxy": "proxy.server"}, clear=False):
+            self.assertEqual(sharing.outbound_proxy(), ("proxy.server", 3128))
+
+    def test_connections_go_through_the_proxy_and_a_blocked_host_is_explained(self):
+        import os
+        import socketserver
+        import threading
+        from unittest import mock
+        seen = []
+
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                seen.append(self.rfile.readline().decode())
+                self.wfile.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+
+        server = socketserver.TCPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            env = {"https_proxy": "http://127.0.0.1:%d" % server.server_address[1]}
+            public = lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))]
+            with mock.patch.dict(os.environ, env, clear=False):
+                ok, message = sharing.send_progress("https://streak.example/todos/hook/abcdefgh12345678/", 1, 2, resolver=public)
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertFalse(ok)
+        self.assertTrue(seen and seen[0].startswith("CONNECT streak.example:443"), seen)
+        self.assertIn("allowlist", message)
+
+
 if __name__ == "__main__":
     unittest.main()

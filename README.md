@@ -103,6 +103,7 @@ overrides), and extra courses added to the built-in Cyber Security section (use 
 Imported puzzles use the same simulated terminal, so any topic can have "investigate these files" puzzles.
 
 **Starter packs:** the import page has an **Install** button for packs shipped in `learn/samples/`. Currently
+**Terminal Basics** (a beginner course: 7 lessons on the lab terminal commands and 4 puzzles) and
 **Hardware & Connectivity** (3 courses, 16 lessons, 9 puzzles: signals, UART, I2C, USB and packets; laptop screens, EDID
 and DDC/CI; sniffing, building packets and probing a simulated device safely). **Update** refreshes an installed pack.
 
@@ -122,6 +123,9 @@ How it stays safe:
 - Exports include puzzle answers, so treat them like the answer key they are.
 
 ## Share progress with Streak
+
+> Hosts that only allow internet access through a proxy (PythonAnywhere free accounts) are supported: CyberPath uses the
+> `https_proxy` environment variable automatically. On those hosts Streak must still be on the host's allowlist.
 
 1. Run both sites (Streak on :8000, CyberPath on :8001).
 2. In **Streak → Todos** create a todo, choose **A site or course**, and keep it **non-repeating**
@@ -189,3 +193,7 @@ terminal, so an unsolvable puzzle fails the suite.
 
 Edit `learn/content.py`: add a `lesson(...)` to a course (or a new course to `COURSES`). The test-suite
 checks slugs are unique and every question's answers are valid. Option order is shuffled once at start-up.
+
+## Reordering courses
+
+Superusers: **Manage → Reorder courses** (`/manage/order/`). Use ↑/↓ to move a section, or a course within its section (built-in content too). "Reset to default order" clears it. New migration `0004_orderoverride` – run `python manage.py migrate`.

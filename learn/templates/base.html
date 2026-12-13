@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}CyberPath{% endblock %} · CyberPath</title>
+<meta name="description" content="CyberPath: short lessons, quizzes and hands-on terminal puzzles for cyber security and hardware connectivity.">
+<meta name="theme-color" content="#131f24">
+<link rel="icon" href="{% static 'learn/brand/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/svg+xml" href="{% static 'learn/brand/logo.svg' %}">
+<link rel="apple-touch-icon" href="{% static 'learn/brand/apple-touch-icon.png' %}">
+<link rel="manifest" href="{% static 'learn/brand/manifest.json' %}">
+<meta property="og:site_name" content="CyberPath">
+<meta property="og:title" content="CyberPath: Learn Cyber Security &amp; Hardware">
+<meta property="og:description" content="Short lessons, quizzes and hands-on terminal puzzles. One puzzle at a time.">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'learn/brand/banner.png' %}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{% static 'learn/app.css' %}">
 {% block head %}{% endblock %}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="{% url 'home' %}"><span class="brand_icon" aria-hidden="true">🛡️</span>CyberPath</a>
+  <a class="brand" href="{% url 'home' %}"><img class="brand_logo" src="{% static 'learn/brand/logo.svg' %}" alt="" width="34" height="34">CyberPath</a>
   <nav class="nav">
     {% if user.is_authenticated %}
       <a href="{% url 'home' %}">Courses</a>

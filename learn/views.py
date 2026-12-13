@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from . import catalog, content, content_store, importer, logic, puzzles, terminal
 from .forms import ConnectionForm, SignupForm
-from .models import LessonProgress, PuzzleProgress, StreakLink, StudyDay
+from .models import LessonProgress, OrderOverride, PuzzleProgress, StreakLink, StudyDay
 from .services import (build_summary, is_unlocked, puzzle_rows, sync_after_progress,
                        sync_link)
 
@@ -368,6 +368,9 @@ SAMPLE_PATH = SAMPLES_DIR / "python_basics.json"
 
 # Ready-made packs shipped with the site. Only these fixed names can be installed from the button.
 STARTER_PACKS = [
+    {"key": "terminal_basics", "file": "terminal_basics.json", "title": "Terminal Basics (start here)",
+     "blurb": "For complete beginners: what a terminal is, files and folders, reading help, grep, pipes, hashes and base64. "
+              "1 course, 7 lessons, 4 puzzles."},
     {"key": "hardware_connectivity", "file": "hardware_connectivity.json", "title": "Hardware & Connectivity",
      "blurb": "Signals, serial, I2C, USB and packets, laptop screens (EDID, DDC/CI), and safely probing simulated devices. "
               "3 courses, 16 lessons, 9 puzzles."},
@@ -394,6 +397,39 @@ def manage_home(request):
         "builtin_puzzles": [p for p in catalog.all_puzzles() if p["source"] == "builtin"],
         "user_count": User.objects.count(),
     })
+
+
+@superuser_required
+def manage_order(request):
+    """Reorder sections and the courses inside them (built-in ones too). Each click moves one step."""
+    if request.method == "POST":
+        op = request.POST.get("op", "")
+        if op == "reset":
+            OrderOverride.objects.all().delete()
+            catalog.invalidate()
+            messages.success(request, "Back to the default order.")
+            return redirect("manage_order")
+        kind = request.POST.get("kind", "")
+        slug = request.POST.get("slug", "")
+        direction = request.POST.get("direction", "")
+        shown = catalog.subjects()
+        if kind == "subject":
+            current = [s["slug"] for s in shown]
+            scope = current
+        elif kind == "course":
+            owner = next((s for s in shown if any(c["slug"] == slug for c in s["courses"])), None)
+            scope = [c["slug"] for c in owner["courses"]] if owner else []
+        else:
+            scope = []
+        if slug in scope and direction in ("up", "down"):
+            new_order = catalog.move(scope, slug, direction)
+            with transaction.atomic():
+                OrderOverride.objects.filter(kind=kind, slug__in=scope).delete()
+                OrderOverride.objects.bulk_create(
+                    [OrderOverride(kind=kind, slug=s, position=i) for i, s in enumerate(new_order)])
+            catalog.invalidate()
+        return redirect("manage_order")
+    return render(request, "manage_order.html", {"subjects": catalog.subjects()})
 
 
 @superuser_required

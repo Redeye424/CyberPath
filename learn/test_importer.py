@@ -400,5 +400,80 @@ class HardwarePackTests(unittest.TestCase):
         self.assertEqual(merged["devices"], {"a": 1, "c": 3})
 
 
+TERMINAL_BASICS = Path(__file__).resolve().parent / "samples" / "terminal_basics.json"
+
+
+class TerminalBasicsPackTests(unittest.TestCase):
+    def test_pack_is_valid_and_every_puzzle_is_solvable(self):
+        clean, errors, warnings, counts = check(json.loads(TERMINAL_BASICS.read_text(encoding="utf-8")))
+        self.assertEqual((errors, warnings), ([], []))
+        self.assertEqual((counts["courses"], counts["lessons"], counts["puzzles"]), (1, 7, 4))
+        for puzzle in clean["subjects"][0]["courses"][0]["puzzles"]:
+            for mode in puzzles.MODES:
+                variant = puzzles.variant_from_data(puzzle["title"], puzzle["modes"][mode])
+                cwd, out = terminal.HOME, ""
+                for command in variant["solution"]:
+                    result = terminal.run(variant["fs"], variant["hosts"], cwd, command, variant["devices"])
+                    cwd, out = result.cwd, out + result.output
+                label = "%s/%s" % (puzzle["slug"], mode)
+                self.assertTrue(puzzles.check_answer(variant, variant["answers"][0]), label)
+                self.assertIn(variant["answers"][0].lower(), out.lower(), label)
+                self.assertFalse(puzzles.check_answer(variant, "definitely-wrong"), label)
+
+    def test_does_not_collide_with_builtin_slugs(self):
+        slugs = {c["slug"] for c in content.COURSES}
+        self.assertNotIn("terminal-basics", slugs)
+
+
+class SubjectOrderTests(unittest.TestCase):
+    def test_first_flag_is_kept_and_puts_the_subject_above_the_builtin_one(self):
+        data = json.loads(TERMINAL_BASICS.read_text(encoding="utf-8"))
+        clean = check(data)[0]
+        self.assertTrue(clean["subjects"][0]["first"])
+        subject = {"slug": "terminal-basics", "title": "T", "icon": "x", "blurb": "", "order": 0}
+        later = {"slug": "later", "title": "L", "icon": "x", "blurb": "", "order": 3}
+        course = lambda slug, sub: {"slug": slug, "subject": sub, "title": slug, "icon": "x", "blurb": ""}
+        lesson = lambda c: {"course": c, "slug": "l", "title": "L", "summary": "", "blocks": [], "questions": []}
+        snap = catalog.build_snapshot([later, subject], [course("c-later", "later"), course("c-first", "terminal-basics")],
+                                      [lesson("c-later"), lesson("c-first")], [])
+        self.assertEqual([s["slug"] for s in snap.subjects], ["terminal-basics", "cyber-security", "later"])
+        self.assertEqual([c["slug"] for c in snap.courses][0], "c-first")
+        self.assertEqual([c["slug"] for c in snap.courses][-1], "c-later")
+
+    def test_first_must_be_true_not_just_truthy(self):
+        data = json.loads(TERMINAL_BASICS.read_text(encoding="utf-8"))
+        data["subjects"][0]["first"] = "yes"
+        self.assertFalse(check(data)[0]["subjects"][0]["first"])
+
+class ReorderTests(unittest.TestCase):
+    def test_move_swaps_one_step_and_stops_at_the_ends(self):
+        self.assertEqual(catalog.move(["a", "b", "c"], "b", "up"), ["b", "a", "c"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "b", "down"), ["a", "c", "b"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "a", "up"), ["a", "b", "c"])
+        self.assertEqual(catalog.move(["a", "b", "c"], "c", "down"), ["a", "b", "c"])
+        self.assertEqual(catalog.move(["a", "b"], "zzz", "up"), ["a", "b"])
+        self.assertEqual(catalog.move(["a", "b"], "a", "sideways"), ["a", "b"])
+
+    def test_ordered_puts_listed_first_and_keeps_the_rest_in_place(self):
+        items = [{"slug": s} for s in "abcd"]
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, ["c", "a"])], ["c", "a", "b", "d"])
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, [])], list("abcd"))
+        self.assertEqual([i["slug"] for i in catalog.ordered(items, ["gone", "d"])], ["d", "a", "b", "c"])
+
+    def test_saved_order_changes_subjects_and_courses(self):
+        subject = {"slug": "mine", "title": "M", "icon": "x", "blurb": "", "order": 1}
+        course = lambda slug: {"slug": slug, "subject": "mine", "title": slug, "icon": "x", "blurb": ""}
+        lesson = lambda c: {"course": c, "slug": "l", "title": "L", "summary": "", "blocks": [], "questions": []}
+        recs = ([subject], [course("one"), course("two")], [lesson("one"), lesson("two")], [])
+        default = catalog.build_snapshot(*recs)
+        self.assertEqual([s["slug"] for s in default.subjects], ["cyber-security", "mine"])
+        snap = catalog.build_snapshot(*recs, subject_order=["mine", "cyber-security"], course_order=["two", "one"])
+        self.assertEqual([s["slug"] for s in snap.subjects], ["mine", "cyber-security"])
+        self.assertEqual([c["slug"] for c in snap.courses][:2], ["two", "one"])
+        builtin = [c["slug"] for c in default.courses if c["subject"] == "cyber-security"]
+        flipped = catalog.build_snapshot(*recs, course_order=list(reversed(builtin)))
+        self.assertEqual([c["slug"] for c in flipped.courses if c["subject"] == "cyber-security"], list(reversed(builtin)))
+
+
 if __name__ == "__main__":
     unittest.main()
